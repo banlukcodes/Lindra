@@ -67,7 +67,7 @@ juce::Font wordmarkFont (float height)
     return juce::Font (juce::FontOptions ("Mukta Mahee", "ExtraBold", height));
 }
 
-void drawWordmark (juce::Graphics& g, const juce::String& text, juce::Rectangle<float> area, float inkHeight, juce::Colour colour)
+float drawWordmark (juce::Graphics& g, const juce::String& text, juce::Rectangle<float> area, float inkHeight, juce::Colour colour)
 {
     // Drawn as a path so it can be sized by its actual letter height (Mukta has very tall line
     // metrics) and given a touch of extra weight with a thin stroke.
@@ -78,7 +78,7 @@ void drawWordmark (juce::Graphics& g, const juce::String& text, juce::Rectangle<
     const auto b = path.getBounds();
 
     if (b.isEmpty())
-        return;
+        return area.getX();
 
     const float scale = inkHeight / b.getHeight();
     path.applyTransform (juce::AffineTransform::translation (-b.getX(), -b.getCentreY())
@@ -87,6 +87,7 @@ void drawWordmark (juce::Graphics& g, const juce::String& text, juce::Rectangle<
     g.setColour (colour);
     g.fillPath (path);
     g.strokePath (path, juce::PathStrokeType (inkHeight * 0.045f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    return path.getBounds().getRight();
 }
 
 juce::ColourGradient candyGradient (juce::Colour c, juce::Rectangle<float> r)

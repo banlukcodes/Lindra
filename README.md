@@ -64,4 +64,4 @@ Pro Tools kräver dessutom att AAX-versionen signeras med PACE (wraptool).
 
 ## Licens
 
-Byggd med JUCE 9 under AGPLv3. Den som delar pluginet ska också dela källkoden. Lindra har ingen koppling till oeksound eller soothe.
+Byggd med JUCE 9 under AGPLv3. Den som delar pluginet ska också dela källkoden.

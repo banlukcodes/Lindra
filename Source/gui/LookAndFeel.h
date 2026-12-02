@@ -42,7 +42,7 @@ void drawCatLogo (juce::Graphics&, juce::Rectangle<float> area, juce::Colour col
 float catLogoWidth (float height);
 
 /** Draws the wordmark left-aligned and vertically centred in area, scaled to the given letter height. */
-void drawWordmark (juce::Graphics&, const juce::String& text, juce::Rectangle<float> area, float inkHeight, juce::Colour colour);
+float drawWordmark (juce::Graphics&, const juce::String& text, juce::Rectangle<float> area, float inkHeight, juce::Colour colour);
 
 /** Glossy candy fill: lighter at the top, deeper at the bottom. */
 juce::ColourGradient candyGradient (juce::Colour flavour, juce::Rectangle<float> area);

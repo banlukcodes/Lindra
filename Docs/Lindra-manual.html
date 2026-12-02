@@ -3,281 +3,251 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lindra – manual</title>
+<title>Bipacksedel: Lindra</title>
 <style>
-  :root {
-    --bg: #fbfaf8; --text: #1d2026; --dim: #5b6370; --line: #e3e1dc; --card: #ffffff;
-    --coral: #e2643a; --teal: #1f9c8f; --blue: #3f6fd8; --code: #f1efeb;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #111317; --text: #e7e9ec; --dim: #9aa2ae; --line: #2a3039; --card: #171a1f;
-            --coral: #ff8a5b; --teal: #5fd3c4; --blue: #82a9ff; --code: #1d2127; }
-  }
+  :root { color-scheme: light; --ink: #1b1d21; --dim: #5d636d; --line: #c9ced6; --green: #3f9a2a; --orange: #e8730f; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 48px 24px 96px; }
-  header { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 32px; }
-  .wordmark { font-weight: 800; letter-spacing: 0.28em; font-size: 34px; margin: 0; }
-  .sub { color: var(--coral); letter-spacing: 0.2em; font-size: 12px; font-weight: 700; margin: 4px 0 16px; }
-  .lead { font-size: 18px; color: var(--dim); margin: 0; }
-  nav { columns: 2; column-gap: 32px; font-size: 15px; margin: 24px 0 0; }
-  nav a { display: block; color: var(--text); text-decoration: none; padding: 2px 0; }
-  nav a:hover { color: var(--coral); }
-  h2 { font-size: 24px; margin: 48px 0 12px; padding-top: 8px; }
-  h3 { font-size: 18px; margin: 28px 0 8px; }
-  p, li { max-width: 72ch; }
-  a { color: var(--blue); }
-  code, kbd { font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code);
-              padding: 1px 6px; border-radius: 4px; }
-  pre { background: var(--code); padding: 12px 16px; border-radius: 8px; overflow-x: auto; }
-  pre code { padding: 0; background: none; }
-  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 15px; }
-  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
-  th { color: var(--dim); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
-  td:first-child { white-space: nowrap; font-weight: 600; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
-  .coral { color: var(--coral); } .teal { color: var(--teal); } .blue { color: var(--blue); }
-  ol.steps li { margin-bottom: 8px; }
-  .note { border-left: 3px solid var(--teal); padding: 4px 0 4px 16px; color: var(--dim); }
-  .warn { border-left: 3px solid var(--coral); padding: 4px 0 4px 16px; }
-  footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
+  body { margin: 0; background: #e9ebee; color: var(--ink);
+         font: 15px/1.55 Arial, "Helvetica Neue", Helvetica, sans-serif; }
+  .paper { max-width: 820px; margin: 32px auto; background: #fff; padding: 48px 56px 64px;
+           box-shadow: 0 2px 18px rgba(0,0,0,.08); }
+  .kicker { max-width: none; font-weight: 700; font-size: 13px; letter-spacing: .02em; border-bottom: 2px solid var(--ink);
+            padding-bottom: 6px; margin: 0 0 22px; }
+  h1 { font-size: 34px; margin: 0; line-height: 1.1; }
+  .subtitle { margin: 6px 0 2px; font-size: 16px; }
+  .meta { color: var(--dim); font-size: 13px; margin: 0 0 24px; }
+  .read { border: 1.5px solid var(--ink); padding: 14px 18px; margin: 0 0 22px; }
+  .read p { margin: 0 0 8px; font-weight: 700; }
+  .read ul { margin: 0; padding-left: 20px; }
+  .toc { margin: 0 0 8px; }
+  .toc ol { margin: 6px 0 0; padding-left: 22px; }
+  h2 { font-size: 19px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  h3 { font-size: 15px; margin: 22px 0 6px; }
+  p, li { max-width: 74ch; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 9px; border: 1px solid var(--line); }
+  th { background: #f3f4f6; font-weight: 700; }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+  code, kbd { font: 13px/1.4 Menlo, ui-monospace, monospace; background: #f1f2f4; padding: 1px 5px; border-radius: 3px; }
+  .box { background: #f6f7f9; border-left: 4px solid var(--green); padding: 10px 14px; margin: 14px 0; }
+  .footer { margin-top: 40px; padding-top: 12px; border-top: 2px solid var(--ink); font-size: 13px; color: var(--dim); }
+  @media (max-width: 700px) { .paper { padding: 28px 20px; margin: 0; } }
+  @media print { body { background: #fff; } .paper { box-shadow: none; margin: 0; max-width: none; } }
 </style>
 </head>
 <body>
-<main>
-<header>
-  <p class="wordmark">LINDRA</p>
-  <p class="sub">VERSION 1.3</p>
-  <p class="lead">Lindra hittar resonanser som skaver, ringer eller låter burkigt i samma ögonblick som de uppstår,
-  och dämpar dem bara där och då. Resten av ljudet lämnas i fred.</p>
-  <nav>
-    <a href="#vad">Vad gör Lindra?</a>
-    <a href="#snabbstart">Snabbstart</a>
-    <a href="#reglage">Reglagen</a>
-    <a href="#vyn">Spektrumvyn</a>
-    <a href="#setup">Setup: Mode, Phase, Stereo, Detail, Key</a>
-    <a href="#presets">Presets, A/B och ångra</a>
-    <a href="#tips">Tips för olika instrument</a>
-    <a href="#installation">Installation</a>
-    <a href="#teknik">Tekniska data</a>
-    <a href="#hur">Hur det fungerar</a>
-    <a href="#felsokning">Felsökning</a>
-    <a href="#licens">Licens</a>
-  </nav>
-</header>
+<div class="paper">
 
-<h2 id="vad">Vad gör Lindra?</h2>
-<p>Nästan alla inspelningar har <strong>resonanser</strong>: smala frekvensområden som sticker ut från resten av ljudet.
-Det kan vara en skarp, stickig ton i en röst, ett vasst "s", en virvel som ringer, en akustisk gitarr som mullrar,
-cymbaler som skär eller ett rum som får vissa bastoner att dåna.</p>
-<p>En vanlig EQ sänker samma frekvens hela tiden, även när den inte låter illa. Då försvinner också kropp och luft.
-Lindra lyssnar i stället hela tiden, ungefär 375 gånger i sekunden. Den jämför varje frekvens med sin omgivning och sänker bara det som sticker ut,
-och bara så länge det sticker ut. Du kan se det som en dynamisk EQ med hundratals band som ställer in sig själva.</p>
-<p class="note">Lindra är egenutvecklad. Den är inspirerad av den typ av verktyg som kallas dynamiska resonansdämpare
-(till exempel soothe från oeksound), men har ingen koppling till oeksound och delar ingen kod med dem.</p>
+<p class="kicker">Bipacksedel: Information till användaren</p>
+<h1>Lindra</h1>
+<p class="subtitle"><strong>dynamisk resonansdämpare</strong>, plugin för ljud (AU, VST3, AAX och fristående app)</p>
+<p class="meta">Version 1.4 · för macOS 12 eller senare · Apple Silicon och Intel</p>
 
-<h2 id="snabbstart">Snabbstart</h2>
-<ol class="steps">
-  <li>Lägg Lindra som insert på kanalen. I Logic finns den under <em>Audio Units → Lindra Audio → Lindra</em>.</li>
-  <li>Spela upp. Den <span class="coral">orange kurvan uppifrån</span> visar vad som dämpas just nu.</li>
-  <li>Vrid upp <strong>DEPTH</strong> tills det skarpa eller burkiga försvinner, men sluta innan ljudet blir tunt eller dovt. Börja runt 4–8 dB.</li>
-  <li>Slå på <strong>DELTA</strong> för att höra <em>bara det som tas bort</em>. Det ska låta som skärpa, väsningar och ringningar.
-      Hör du melodin eller kroppen i ljudet tar Lindra för mycket. Sänk då Depth eller höj Selectivity.</li>
-  <li>Dra punkterna <span class="teal">L</span> och <span class="teal">H</span> i spektrumvyn för att begränsa var Lindra arbetar.
-      Vill du bara ta hand om väsningar flyttar du L upp till ungefär 4 kHz.</li>
-  <li>Jämför med <strong>BYPASS</strong>. Ljudet hoppar inte i tid när du slår av och på.</li>
-</ol>
-
-<h2 id="reglage">Reglagen</h2>
-<h3 class="coral">Resonance</h3>
-<table>
-  <tr><th>Reglage</th><th>Vad det gör</th><th>Tips</th></tr>
-  <tr><td>DEPTH<br><small>0–24 dB</small></td>
-      <td>Hur mycket resonanserna dämpas. Värdet är också det djupaste snitt Lindra gör, och ett snitt går aldrig mycket djupare än resonansen sticker ut.
-          Därför jämnar höga värden ut ljudet i stället för att gräva hål i det.</td>
-      <td>2–4 dB är diskret, 6–10 dB tydligt och 12 dB eller mer kraftfullt.</td></tr>
-  <tr><td>SHARPNESS<br><small>0–100 %</small></td>
-      <td>Hur smala resonanser Lindra letar efter, och därmed hur smala snitten blir. 0 % ger breda och mjuka kurvor (ungefär 1 oktav).
-          100 % ger kirurgiska snitt (ungefär 1/24 oktav).</td>
-      <td>50 % passar det mesta. Höj för ringande toner (piano, virvel), sänk för allmän "hårdhet".</td></tr>
-  <tr><td>SELECTIVITY<br><small>0–100 %</small></td>
-      <td>Hur mycket något måste sticka ut innan det behandlas. Lågt värde jämnar ut mycket av ljudet, högt värde tar bara de mest uppenbara topparna.</td>
-      <td>Låter det dovt? Höj Selectivity innan du sänker Depth.</td></tr>
-</table>
-<h3 class="blue">Dynamics</h3>
-<table>
-  <tr><th>Reglage</th><th>Vad det gör</th><th>Tips</th></tr>
-  <tr><td>ATTACK<br><small>0,5–200 ms</small></td><td>Hur snabbt dämpningen tar i när en resonans dyker upp.</td>
-      <td>1–5 ms för väsningar och cymbaler. 10–30 ms om du vill behålla anslag och transienter.</td></tr>
-  <tr><td>RELEASE<br><small>5–2000 ms</small></td><td>Hur snabbt dämpningen släpper när resonansen försvinner.</td>
-      <td>50–150 ms låter naturligt. Längre tider ger en lugnare, mer EQ-lik kurva.</td></tr>
-</table>
-<h3 class="teal">Output</h3>
-<table>
-  <tr><th>Reglage</th><th>Vad det gör</th></tr>
-  <tr><td>MIX</td><td>Blandning mellan originalet (0 %) och det behandlade ljudet (100 %). Det är fasrätt, så det blir ingen kamfiltrering.</td></tr>
-  <tr><td>TRIM</td><td>Utnivå ±12 dB, för nivåmatchad jämförelse.</td></tr>
-  <tr><td>DELTA</td><td>Spelar bara upp det som Lindra tar bort. Det bästa sättet att ställa in Sharpness och Selectivity.</td></tr>
-  <tr><td>BYPASS</td><td>Stänger av behandlingen men behåller samma fördröjning, så det blir inget hopp i tid och inga klick.</td></tr>
-</table>
-
-<h2 id="vyn">Spektrumvyn</h2>
-<ul>
-  <li><strong>Grå yta</strong>: ljudet in. <strong>Ljus linje</strong>: ljudet ut.</li>
-  <li><span class="coral"><strong>Orange kurva uppifrån</strong></span>: dämpningen just nu. Skalan (−6, −12, −18, −24 dB) står till höger.
-      <code>MAX</code> uppe till vänster visar den största dämpningen.</li>
-  <li><span class="teal"><strong>Turkos kurva</strong></span>: känslighetskurvan. Den visar var Lindra ska arbeta <em>mer</em> (kurvan uppåt) eller <em>mindre</em> (nedåt).
-      Den ändrar inte ljudet direkt. Den styr bara var Lindra lyssnar.</li>
-  <li><strong>Punkterna</strong>: <span class="teal">L</span> = nedre gräns, <span class="teal">1–4</span> = band, <span class="teal">H</span> = övre gräns.
-      Utanför L och H faller kurvan av, precis som ett låg- och högpassfilter, och det gråtonade området lämnas obehandlat.</li>
-  <li>Håll muspekaren över vyn för att se <strong>frekvens, tonnamn och dämpning</strong>, till exempel <code>2.49 kHz  D#7 +12c  -3.4 dB</code>.
-      Då ser du direkt vilken ton som ringer.</li>
-</ul>
-<div class="card">
-  <strong>Med musen</strong>
-  <table>
-    <tr><td>Dra en punkt</td><td>Flyttar frekvens och känslighet (±24 dB).</td></tr>
-    <tr><td>Scrolla på en punkt</td><td>Band: ändrar bredden (Q). L/H: ändrar branthet (6, 12, 24 eller 48 dB/oktav).</td></tr>
-    <tr><td>Dubbelklick</td><td>Band: nollställer känsligheten. L/H: slår av eller på.</td></tr>
-    <tr><td>Högerklick</td><td>Meny med typ (Bell, Low Shelf, High Shelf), av/på och nollställning.</td></tr>
-    <tr><td>Alt-klick</td><td>Slår av eller på punkten.</td></tr>
-    <tr><td>Dubbelklick på ratt</td><td>Återställer standardvärdet. Håll <kbd>Shift</kbd> för finjustering.</td></tr>
-  </table>
+<div class="read">
+  <p>Läs noga igenom denna bipacksedel innan du börjar använda Lindra. Den innehåller information som är viktig för dig.</p>
+  <ul>
+    <li>Spara denna information, du kan behöva läsa den igen. Den finns alltid i pluginet under menyn <strong>⋯ → User manual</strong>.</li>
+    <li>Om du har ytterligare frågor, vänd dig till din lärare eller studiotekniker.</li>
+    <li>Lindra har ordinerats åt dina mixar. Delar du det vidare ska källkoden följa med (se avsnitt 6).</li>
+    <li>Om du får biverkningar, till exempel tunt eller dovt ljud, läs avsnitt 4. Detta gäller även biverkningar som inte nämns här.</li>
+  </ul>
 </div>
 
-<h2 id="setup">Setup</h2>
-<table>
-  <tr><th>Val</th><th>Alternativ</th></tr>
-  <tr><td>MODE</td><td><strong>Soft</strong>: mjuk och transparent kurva. <strong>Hard</strong>: fastare och mer bestämd dämpning, tar mer redan vid samma Depth.</td></tr>
-  <tr><td>PHASE</td><td><strong>Minimum</strong> (standard): snitten ringer aldrig <em>före</em> ett slag, bäst för trummor och det mesta.
-      <strong>Linear</strong>: ingen fasförskjutning alls, idealiskt när du blandar parallellt eller vid mastering.</td></tr>
-  <tr><td>STEREO</td><td><strong>Stereo Linked</strong>: samma dämpning i båda kanalerna, så stereobilden behålls.
-      <strong>Left / Right</strong>: kanalerna behandlas var för sig. <strong>Mid / Side</strong>: mitten och sidorna var för sig.
-      <strong>Mid Only</strong> / <strong>Side Only</strong>: bara den ena delen behandlas. "Side Only" är perfekt mot vassa sidor i en mix.</td></tr>
-  <tr><td>DETAIL</td><td>Frekvensupplösning mot fördröjning (se tabellen). Välj High eller Max för resonanser i basen,
-      som rumsmoder eller mullrande gitarrer, och Low Latency när du spelar in.</td></tr>
-  <tr><td>KEY</td><td><strong>External key</strong>: Lindra lyssnar på sidechain-ingången i stället för på kanalen själv.
-      I Logic väljer du källan i menyn <em>Side Chain</em> överst i pluginfönstret. Visas "no input" kommer ingen signal fram.</td></tr>
-</table>
-<table>
-  <tr><th>Detail</th><th>Frekvensupplösning</th><th>Fördröjning vid 44,1 / 48 kHz</th><th>Bäst för</th></tr>
-  <tr><td>Low Latency</td><td>47 Hz</td><td>23 / 21 ms</td><td>Inspelning, live</td></tr>
-  <tr><td>Normal</td><td>23 Hz</td><td>46 / 43 ms</td><td>Det mesta</td></tr>
-  <tr><td>High</td><td>12 Hz</td><td>93 / 85 ms</td><td>Lågmellanregister, piano, virvel</td></tr>
-  <tr><td>Max</td><td>6 Hz</td><td>186 / 171 ms</td><td>Bas, rumsmoder, mastering</td></tr>
-</table>
-<p class="note">Din DAW kompenserar fördröjningen automatiskt vid uppspelning. Vid 88,2/96 kHz och högre dubblas FFT-storleken automatiskt,
-så att upplösning och fördröjning i millisekunder blir desamma.</p>
-
-<h2 id="presets">Presets, A/B och ångra</h2>
-<ul>
-  <li>Klicka på preset-namnet för att öppna menyn. Där finns 24 färdiga presets i kategorierna Basics, Vocals, Instruments, Orchestral, Drums och Mix &amp; Master.
-      Pilarna bläddrar. En <code>*</code> efter namnet betyder att du har ändrat något.</li>
-  <li><strong>SAVE</strong> sparar en egen preset som en fil i mappen <em>Musik → Lindra → Presets</em> (<code>~/Music/Lindra/Presets</code>).
-      Filerna (<code>.lindrapreset</code>) kan du skicka till kurskamrater, som lägger dem i samma mapp.</li>
-  <li><strong>A</strong> och <strong>B</strong> är två inställningar du kan växla mellan för att jämföra. <strong>A &gt; B</strong> kopierar den aktiva till den andra.</li>
-  <li><strong>Ångra och gör om</strong> (pilarna) gäller dina egna ändringar i fönstret, inte automation från DAW:en.</li>
-  <li>Allt, även fönsterstorlek, A/B och preset-namn, sparas med ditt projekt.</li>
-</ul>
-
-<h2 id="tips">Tips för olika instrument</h2>
-<div class="card">
-<p><strong>Grundregel:</strong> lyssna med DELTA och sikta på att bara skärpan hörs där. 2–4 dB dämpning i topparna räcker ofta.
-Lindra före en kompressor gör att kompressorn slipper reagera på resonanserna. Efter en kompressor städar den upp det kompressorn har lyft fram.</p>
-</div>
-<table>
-  <tr><th>Källa</th><th>Utgångsläge</th></tr>
-  <tr><td>Sång, hårdhet</td><td>Preset <em>Vocal – Smooth Harshness</em>. L på 150–200 Hz så att kroppen lämnas ifred. Band 3 upp några dB vid 2,5–4 kHz.</td></tr>
-  <tr><td>Sång, s-ljud</td><td><em>Vocal – De-Ess</em>: L på 3,5–5 kHz, Mode Hard, Attack 1 ms, Release 40–60 ms.</td></tr>
-  <tr><td>Sång, burkigt rum</td><td><em>Vocal – Boxy Room</em>: H runt 1,5 kHz, Detail High, långsammare tider.</td></tr>
-  <tr><td>Akustisk gitarr</td><td><em>Acoustic Guitar – Body</em> för mullret (100–300 Hz, Detail High) och <em>String Zing</em> för stålsträngarnas skärpa.</td></tr>
-  <tr><td>Piano</td><td><em>Piano – Ringing Notes</em>: hög Sharpness (70–85 %), Detail High, Release 150–300 ms.</td></tr>
-  <tr><td>Stråk, blås, träblås</td><td><em>Strings – Bow Harshness</em>, <em>Brass – Edge Control</em> och <em>Woodwinds – Breath &amp; Reed</em>. Börja med L runt 1 kHz.</td></tr>
-  <tr><td>Kör och ensemble</td><td><em>Choir – Ensemble Smooth</em>: lågt Depth (3–5), mjukt Soft-läge.</td></tr>
-  <tr><td>Overheads och cymbaler</td><td><em>Drums – Cymbal Tamer</em>: L runt 3 kHz, Attack 1–2 ms, Phase Minimum.</td></tr>
-  <tr><td>Virvel som ringer</td><td><em>Drums – Snare Ring</em>: Sharpness 80–90 %, H runt 2 kHz, Detail High. Hitta tonen med muspekaren.</td></tr>
-  <tr><td>Bas och rumsmoder</td><td><em>Bass – Even Notes</em> och <em>Room Modes – Low End</em>: Detail Max, H runt 400–600 Hz.</td></tr>
-  <tr><td>Mixbuss och master</td><td><em>Mix Bus – Subtle Glue</em> eller <em>Mastering – Transparent</em>: Depth 1,5–3 dB. Välj Phase Linear om du blandar parallellt.
-      <em>Mastering – Side Harshness</em> tar bara de vassa sidorna.</td></tr>
-</table>
-
-<h2 id="installation">Installation</h2>
-<h3>På den här datorn</h3>
-<p>Lindra är redan installerad i din användares Bibliotek: AU i <code>~/Library/Audio/Plug-Ins/Components</code> och VST3 i <code>~/Library/Audio/Plug-Ins/VST3</code>.
-Logic, GarageBand, Reaper, Ableton Live, Cubase, Studio One med flera hittar den automatiskt. Om Logic inte visar den öppnar du
-<em>Plug-in Manager</em> (Plugin-hanteraren) i Logics inställningar, markerar Lindra och väljer <em>Reset &amp; Rescan Selection</em>.</p>
-<h3>På andra Mac-datorer (till exempel i KMH:s studior)</h3>
-<ol class="steps">
-  <li>Packa upp <code>Lindra-1.3.0-macOS.zip</code>.</li>
-  <li>Högerklicka på <code>Installera Lindra.command</code> och välj <em>Öppna</em>. Skriptet kopierar AU och VST3 till din användares pluginmapp.</li>
-  <li>Starta om din DAW.</li>
-</ol>
-<p class="warn">Lindra är inte signerad med ett Apple Developer-ID, och därför kan macOS varna för filer som laddats ner.
-Installationsskriptet tar bort den spärren. Gör du det för hand kör du i Terminal:<br>
-<code>xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/Lindra.component ~/Library/Audio/Plug-Ins/VST3/Lindra.vst3</code><br>
-För spridning till många datorer bör pluginet signeras och notariseras med ett Apple Developer-konto (99 USD/år), till exempel via skolans IT.</p>
-<h3>Pro Tools (AAX)</h3>
-<p>En AAX-version byggs också (mappen <code>Release/AAX (unsigned)</code>). Pro Tools laddar dock bara AAX-plugins som är
-signerade med PACE/iLok. Signeringen kräver ett utvecklarkonto hos Avid och PACE, som lärare eller skolans IT kan ansöka om.
-Därefter signeras filen med PACE:s verktyg <em>wraptool</em> och läggs i <code>/Library/Application Support/Avid/Audio/Plug-Ins</code>.</p>
-<h3>Windows</h3>
-<p>Källkoden är plattformsoberoende (JUCE och CMake). På en PC med Visual Studio byggs den med samma CMake-kommandon som i README.</p>
-
-<h2 id="teknik">Tekniska data</h2>
-<table>
-  <tr><td>Format</td><td>AU, VST3, AAX (osignerad), fristående app</td></tr>
-  <tr><td>System</td><td>macOS 12 eller senare. Universal binary för Apple Silicon och Intel.</td></tr>
-  <tr><td>Kanaler</td><td>Mono och stereo, plus sidechain i mono eller stereo</td></tr>
-  <tr><td>Samplingsfrekvens</td><td>44,1–192 kHz (testat), fungerar även lägre</td></tr>
-  <tr><td>Bearbetat område</td><td>20 Hz – 22 kHz</td></tr>
-  <tr><td>Fördröjning</td><td>21–171 ms beroende på Detail (se tabellen ovan)</td></tr>
-  <tr><td>CPU</td><td>Cirka 2–5 % av en processorkärna per stereoinstans (Apple M5 Pro, 48 kHz)</td></tr>
-  <tr><td>Automation</td><td>Alla parametrar utom Detail kan automatiseras</td></tr>
-  <tr><td>Validering</td><td>Godkänd i Apples <code>auval -strict</code> utan varningar, testad som AU och VST3 i värdprogram</td></tr>
-</table>
-
-<h2 id="hur">Hur det fungerar (för den nyfikne)</h2>
-<p>Ljudet delas upp i korta, överlappande fönster (STFT, Hann-fönster, 16× överlapp). För varje fönster gör Lindra följande:</p>
+<div class="toc"><strong>I denna bipacksedel finns information om följande:</strong>
 <ol>
-  <li><strong>Spektrum på oktavskala.</strong> Effekten i varje frekvens förs över till ett rutnät med 64 punkter per oktav, så att alla bredder blir musikaliska (oktaver i stället för Hz).</li>
-  <li><strong>Detaljspektrum.</strong> En gaussisk utjämning vars bredd styrs av Sharpness (1 till 1/24 oktav).</li>
-  <li><strong>Referenskurva.</strong> Den visar hur ljudet "borde" se ut. Den räknas fram med en robust, lokalt linjär regression (dB mot log-frekvens) som startar från en övre percentil.
-      Punkter långt <em>över</em> kurvan (resonanser) och <em>under</em> den (glapp mellan övertoner, filterbranter) viktas bort.
-      Kurvan lägger sig därför på övertonstopparna och följer ljudets naturliga lutning. En vanlig ton räknas alltså inte som en resonans, men en ton som sticker ut ur mönstret gör det.</li>
-  <li><strong>Överskott.</strong> Det som sticker ut över referensen, plus känslighetskurvan, minus en tröskel från Selectivity.
-      Därtill kommer en statistisk tröskel, så att slumpmässiga variationer i brus inte tolkas som resonanser.</li>
-  <li><strong>Dämpning.</strong> En mjuk kurva (soft knee) skalad med Depth, aldrig djupare än ungefär 1,6 gånger överskottet. Sedan attack och release per frekvens och en utjämning över frekvens som begränsar hur smala snitten kan bli.</li>
-  <li><strong>Filtrering.</strong> Kurvan blir ett minimumfasfilter (via cepstrum) eller ett nollfasfilter och appliceras på fönstret, som sedan läggs ihop (overlap-add) med samma fördröjning som torrsignalen.</li>
-</ol>
-<div class="card">
-<strong>Uppmätt i Lindras testsvit</strong> (48 kHz, standardinställningar om inget annat anges)
-<ul>
-  <li>Depth 0 ger en ren fördröjning: avvikelsen är under −140 dBFS.</li>
-  <li>Rosa och vitt brus påverkas mindre än 0,1 dB. En harmonisk ton (sågtand med vibrato) påverkas 0,0 dB.</li>
-  <li>En resonans på +9 dB vid 3 kHz dämpas 3,1, 6,2 och 8,0 dB vid Depth 6, 12 och 24. Resten av spektrumet ändras under 0,3 dB.</li>
-  <li>Med minimumfas ligger förekon före trumslag 75 dB under slaget (50 dB vid extrema inställningar).</li>
-  <li>Resultatet är nivåoberoende: samma dämpning vid hög nivå som vid −60 dB.</li>
-</ul>
-</div>
+  <li><a href="#s1">Vad Lindra är och vad det används för</a></li>
+  <li><a href="#s2">Vad du behöver veta innan du använder Lindra</a></li>
+  <li><a href="#s3">Hur du använder Lindra</a></li>
+  <li><a href="#s4">Eventuella biverkningar</a></li>
+  <li><a href="#s5">Hur Lindra ska förvaras</a></li>
+  <li><a href="#s6">Förpackningens innehåll och övriga upplysningar</a></li>
+</ol></div>
 
-<h2 id="felsokning">Felsökning</h2>
+<!-- ======================================================================= -->
+<h2 id="s1">1. Vad Lindra är och vad det används för</h2>
+<p>Lindra innehåller <strong>dynamisk resonansdämpning</strong>. Nästan alla inspelningar har resonanser: smala frekvensområden
+som sticker ut och skaver. Lindra lyssnar på ljudet ungefär 375 gånger i sekunden och jämför varje frekvens med sin omgivning.
+Sedan sänker det bara det som sticker ut, och bara så länge det sticker ut. Resten av ljudet lämnas ifred.
+Du kan se det som en dynamisk EQ med hundratals band som ställer in sig själva.</p>
+<p><strong>Lindra används vid:</strong></p>
+<ul>
+  <li>hårdhet och stickiga toner i sång samt vassa s-ljud</li>
+  <li>burkig rumsklang och mullrande akustisk gitarr</li>
+  <li>en virvel som ringer och cymbaler som skär</li>
+  <li>vassa stråk, blås och träblås</li>
+  <li>resonanser i mixbuss och master</li>
+</ul>
+<p class="box">Lindra är egenutvecklat. Utseendet är inspirerat av halstablettsförpackningar, men Lindra har ingen
+koppling till något läkemedelsföretag.</p>
+
+<!-- ======================================================================= -->
+<h2 id="s2">2. Vad du behöver veta innan du använder Lindra</h2>
+<h3>Använd inte Lindra</h3>
+<ul>
+  <li>om ljudet redan är dovt eller tunt. Då behövs snarare en EQ som lyfter.</li>
+  <li>som ersättning för en bättre mikrofonplacering, när den går att ändra.</li>
+</ul>
+<h3>Varningar och försiktighet</h3>
+<ul>
+  <li><strong>Fördröjning.</strong> Lindra fördröjer ljudet 21–171 ms, beroende på Detail. Din DAW kompenserar automatiskt vid uppspelning.
+      Vid inspelning med medhörning väljer du <em>Low Latency</em> eller stänger av Lindra.</li>
+  <li><strong>Pro Tools.</strong> AAX-versionen måste signeras via Avid och PACE innan Pro Tools kan ladda den (se avsnitt 5).</li>
+  <li><strong>Andra datorer.</strong> Lindra är inte signerat med ett Apple Developer-ID. Installera med skriptet i avsnitt 5.</li>
+</ul>
+<h3>Andra plugin och Lindra</h3>
+<ul>
+  <li><strong>Före en kompressor:</strong> kompressorn slipper reagera på resonanserna.</li>
+  <li><strong>Efter en kompressor:</strong> städar upp det kompressorn har lyft fram.</li>
+  <li><strong>Före reverb och delay:</strong> ger renare, mindre skarpa effekter.</li>
+</ul>
+<h3>Körförmåga och användning av maskiner</h3>
+<p>Lindra påverkar inte förmågan att framföra fordon. Det kan däremot påverka förmågan att höra skarpa s-ljud.</p>
+
+<!-- ======================================================================= -->
+<h2 id="s3">3. Hur du använder Lindra</h2>
+<p>Använd alltid Lindra precis enligt denna information. Rådfråga din lärare om du är osäker.</p>
+
+<h3>Snabbstart</h3>
+<ol>
+  <li>Lägg Lindra som insert på kanalen. I Logic hittar du det under <em>Audio Units → Lindra Audio → Lindra</em>.</li>
+  <li>Spela upp. Den <strong>orange kurvan uppifrån</strong> visar vad som dämpas just nu.</li>
+  <li>Vrid upp <strong>DEPTH</strong> tills det skarpa eller burkiga försvinner, men sluta innan ljudet blir tunt. Börja med 4–8 dB.</li>
+  <li>Slå på <strong>DELTA</strong> för att höra bara det som tas bort. Där ska du höra skärpa och ringningar, inte melodin eller kroppen.</li>
+  <li>Skapa band vid behov (se nedan) och jämför med <strong>BYPASS</strong>.</li>
+</ol>
+
+<h3>Reglagen</h3>
 <table>
-  <tr><th>Problem</th><th>Lösning</th></tr>
-  <tr><td>Jag hör ingen skillnad</td><td>Höj Depth, sänk Selectivity och kontrollera att L och H inte stänger ute området. Lyssna med DELTA.</td></tr>
-  <tr><td>Det låter tunt eller dovt</td><td>Höj Selectivity, sänk Depth, flytta upp L (så att kroppen lämnas ifred) eller sänk Mix till 60–80 %.</td></tr>
-  <tr><td>Det "pumpar"</td><td>Längre Release (150–300 ms) och lite längre Attack.</td></tr>
-  <tr><td>Trummor tappar smäll</td><td>Phase Minimum, Attack 10–20 ms och Mode Soft.</td></tr>
-  <tr><td>Fördröjning vid inspelning</td><td>Välj Detail Low Latency eller stäng av Lindra medan du spelar in.</td></tr>
-  <tr><td>External key gör inget</td><td>Välj en källa i DAW:ens sidechain-meny. Visas "no input" kommer ingen signal fram.</td></tr>
-  <tr><td>Logic hittar inte Lindra</td><td>Plug-in Manager → Reset &amp; Rescan Selection. Starta om Logic.</td></tr>
+  <tr><th>Reglage</th><th>Vad det gör</th><th>Rekommendation</th></tr>
+  <tr><td>DEPTH</td><td>Hur mycket resonanserna dämpas, och det djupaste snitt som görs (0–24 dB). Ett snitt går aldrig mycket djupare än resonansen sticker ut.</td><td>2–4 dB är diskret, 6–10 dB tydligt.</td></tr>
+  <tr><td>SHARPNESS</td><td>Hur smala resonanser Lindra letar efter. Lågt värde ger breda, mjuka kurvor. Högt värde ger smala, kirurgiska snitt.</td><td>50 % passar det mesta.</td></tr>
+  <tr><td>SELECTIVITY</td><td>Hur mycket något måste sticka ut innan det behandlas.</td><td>Höj om det blir dovt.</td></tr>
+  <tr><td>ATTACK</td><td>Hur snabbt dämpningen tar i (0,5–200 ms).</td><td>1–5 ms för s-ljud, 10–30 ms för att behålla anslag.</td></tr>
+  <tr><td>RELEASE</td><td>Hur snabbt dämpningen släpper (5–2000 ms).</td><td>50–150 ms låter naturligt.</td></tr>
+  <tr><td>MODE</td><td>Soft ger en mjuk och transparent dämpning. Hard ger en fastare och mer bestämd.</td><td>Börja med Soft.</td></tr>
+  <tr><td>PHASE</td><td>Minimum: inget förekon före slag. Linear: ingen fasförskjutning alls.</td><td>Minimum. Linear vid parallell blandning eller mastering.</td></tr>
+  <tr><td>STEREO</td><td>Linked behåller stereobilden. Left/Right och Mid/Side behandlar delarna var för sig. Mid Only och Side Only behandlar bara den ena delen.</td><td>Side Only mot vassa sidor i en mix.</td></tr>
+  <tr><td>DETAIL</td><td>Frekvensupplösning mot fördröjning (se tabellen i avsnitt 6).</td><td>High eller Max för bas och rumsmoder.</td></tr>
+  <tr><td>KEY</td><td>External key: Lindra lyssnar på sidechain-ingången. I Logic väljer du källan i menyn <em>Side Chain</em>.</td><td>Står det "no input" kommer ingen signal fram.</td></tr>
+  <tr><td>MIX / TRIM</td><td>Blandning mellan originalet och det behandlade ljudet (fasrätt), och utnivå ±12 dB.</td><td>Mix 60–80 % för en lättare dos.</td></tr>
+  <tr><td>DELTA / BYPASS</td><td>Delta: hör bara det som tas bort. Bypass: av, med samma fördröjning.</td><td></td></tr>
 </table>
 
-<h2 id="licens">Licens</h2>
-<p>Lindra är byggd med JUCE 9, som används under licensen AGPLv3. Delar du pluginet vidare ska källkoden följa med under samma licens.
-Projektmappen innehåller allt som behövs. "soothe" är ett varumärke som tillhör oeksound, och Lindra har ingen koppling till dem.</p>
+<h3>Banden: tala om var Lindra ska arbeta</h3>
+<p>Från början finns <strong>inga band</strong>. Du skapar dem själv direkt i spektrumvyn:</p>
+<ul>
+  <li><strong>Håll muspekaren över vyn.</strong> En genomskinlig <em>spökpunkt</em> med en liten ikon visar vad ett klick skapar:
+      ett <strong>lågpass/högpass</strong> längst ut till vänster och höger, en <strong>shelf</strong> strax innanför och en <strong>bell</strong> (klocka) i mitten.
+      Den streckade kurvan visar hur det blir.</li>
+  <li><strong>Klicka</strong> för att skapa bandet. Håll kvar och dra direkt för att placera det.</li>
+  <li><strong>Upp</strong> betyder att Lindra arbetar hårdare där. <strong>Ned</strong> betyder att området lämnas mer ifred.
+      Kurvan fungerar som en sidechain-EQ för detekteringen: den ändrar inte ljudet direkt, den styr var Lindra lyssnar.</li>
+  <li><strong>Låg- och högpass</strong> stänger ute det som ligger utanför, så det området behandlas inte alls och tonas grått.
+      Dra vågrätt för frekvensen och lodrätt för <strong>resonansen (Q)</strong> i hörnet. En topp vid hörnet gör att Lindra arbetar extra just där.</li>
+  <li><strong>Scrolla</strong> på en punkt för att ändra bredden (Q) på ett band eller brantheten på ett pass (6–48 dB/oktav).</li>
+  <li><strong>Dubbelklicka</strong> eller <strong>Alt-klicka</strong> för att ta bort. <strong>Högerklicka</strong> för en meny med typ, branthet och Ta bort.</li>
+  <li>Skalan till vänster <strong>växer och krymper i steg</strong> (±6, ±12, ±18, ±24 dB) efter hur stora ändringar du gör.</li>
+  <li>Upp till fyra band, plus ett lågpass och ett högpass.</li>
+</ul>
 
-<footer>Lindra 1.3 · skapad för studenter och lärare vid Kungliga Musikhögskolan · 2026</footer>
-</main>
+<h3>Spektrumvyn</h3>
+<ul>
+  <li>Den grå ytan är ljudet in och den ljusa linjen ljudet ut.</li>
+  <li>Den orange kurvan uppifrån visar dämpningen just nu (skalan står till höger). <code>MAX</code> visar den största dämpningen.</li>
+  <li>Håll pekaren över vyn för att se frekvens, tonnamn och dämpning, till exempel <code>2.49 kHz D#7 +12c</code>.</li>
+</ul>
+
+<h3>Presets, A/B och ångra</h3>
+<ul>
+  <li>Klicka på preset-namnet för att välja bland 24 presets i sex kategorier. Pilarna bläddrar.</li>
+  <li><strong>SAVE</strong> sparar en egen preset i <em>Musik → Lindra → Presets</em>. Filerna kan du dela med kurskamrater.</li>
+  <li><strong>A/B</strong> jämför två inställningar, och <strong>A &gt; B</strong> kopierar. Ångra och gör om gäller dina egna ändringar.</li>
+</ul>
+
+<h3>Rekommenderad dosering</h3>
+<table>
+  <tr><th>Källa</th><th>Dosering</th></tr>
+  <tr><td>Sång, hårdhet</td><td>Preset <em>Vocal – Smooth Harshness</em>. Lågpass vid 150–200 Hz och en bell några dB upp vid 2,5–4 kHz.</td></tr>
+  <tr><td>Sång, s-ljud</td><td><em>Vocal – De-Ess</em>: lågpass vid 3,5–5 kHz, Mode Hard, Attack 1 ms.</td></tr>
+  <tr><td>Akustisk gitarr</td><td><em>Acoustic Guitar – Body</em> (Detail High) eller <em>String Zing</em>.</td></tr>
+  <tr><td>Piano</td><td><em>Piano – Ringing Notes</em>: Sharpness 70–85 %, Release 150–300 ms.</td></tr>
+  <tr><td>Stråk och blås</td><td><em>Strings – Bow Harshness</em>, <em>Brass – Edge Control</em> eller <em>Woodwinds – Breath &amp; Reed</em>.</td></tr>
+  <tr><td>Trummor</td><td><em>Drums – Cymbal Tamer</em>, <em>Snare Ring</em> eller <em>Room Mics</em>. Phase Minimum.</td></tr>
+  <tr><td>Bas och rumsmoder</td><td><em>Bass – Even Notes</em> och <em>Room Modes – Low End</em>: Detail Max.</td></tr>
+  <tr><td>Mixbuss och master</td><td>Depth 1,5–3 dB. Phase Linear om du blandar parallellt.</td></tr>
+</table>
+
+<h3>Om du har använt för stor mängd Lindra</h3>
+<p>Symtomen är tunt, dovt eller "läspande" ljud. Sänk Depth, höj Selectivity, sänk Mix till 60–80 % och kontrollera med DELTA.</p>
+<h3>Om du har glömt att använda Lindra</h3>
+<p>Ta inte dubbel dos för att kompensera. Två instanser med hög Depth efter varandra låter sällan bättre än en med rätt inställning.</p>
+
+<!-- ======================================================================= -->
+<h2 id="s4">4. Eventuella biverkningar</h2>
+<p>Liksom alla resonansdämpare kan Lindra orsaka biverkningar, men alla användare behöver inte få dem.</p>
+<table>
+  <tr><th>Hur vanligt</th><th>Biverkning</th><th>Åtgärd</th></tr>
+  <tr><td>Vanliga</td><td>Dovt eller tunt ljud vid för hög Depth eller för låg Selectivity.</td><td>Sänk Depth, höj Selectivity, använd ett lågpass så att kroppen lämnas ifred.</td></tr>
+  <tr><td>Mindre vanliga</td><td>"Pumpande" eller fladdrande ljud.</td><td>Längre Release (150–300 ms) och lite längre Attack.</td></tr>
+  <tr><td>Sällsynta</td><td>Ett svagt sug före trumslag.</td><td>Välj Phase Minimum.</td></tr>
+  <tr><td>Mycket sällsynta</td><td>Fördröjning vid inspelning.</td><td>Välj Detail Low Latency eller stäng av Lindra medan du spelar in.</td></tr>
+</table>
+<p><strong>Rapportering av biverkningar.</strong> Om du får biverkningar, tala med din lärare. Alla tidigare versioner av Lindra
+finns sparade, så den som underhåller pluginet kan alltid gå tillbaka till en version som fungerade.</p>
+
+<!-- ======================================================================= -->
+<h2 id="s5">5. Hur Lindra ska förvaras</h2>
+<ul>
+  <li><strong>På den här datorn</strong> ligger Lindra i <code>~/Library/Audio/Plug-Ins/Components</code> (AU) och <code>~/Library/Audio/Plug-Ins/VST3</code>.
+      Om Logic inte hittar det: <em>Plug-in Manager → Reset &amp; Rescan Selection</em>.</li>
+  <li><strong>På andra Mac-datorer</strong> packar du upp <code>Lindra-1.4.0-macOS.zip</code>, högerklickar på <em>Installera Lindra.command</em> och väljer Öppna.
+      För bred spridning behövs signering och notarisering med ett Apple Developer-ID.</li>
+  <li><strong>Pro Tools (AAX):</strong> mappen <code>Release/AAX (unsigned)</code> måste signeras med PACE:s verktyg <em>wraptool</em>. Det kräver ett utvecklarkonto hos Avid och PACE.</li>
+  <li><strong>Windows:</strong> källkoden är plattformsoberoende och kan byggas med Visual Studio och CMake.</li>
+  <li><strong>Egna presets</strong> sparas i <code>~/Music/Lindra/Presets</code>.</li>
+</ul>
+<p>Förvaras utom räckhåll för stressade mastringstekniker. Lindra har inget utgångsdatum.</p>
+
+<!-- ======================================================================= -->
+<h2 id="s6">6. Förpackningens innehåll och övriga upplysningar</h2>
+<h3>Innehållsdeklaration</h3>
+<ul>
+  <li><strong>Aktiv substans:</strong> spektral, dynamisk resonansdämpning.</li>
+  <li><strong>Övriga innehållsämnen:</strong> minimumfasfilter, robust regression, 24 presets, en katt.</li>
+</ul>
+<h3>Utseende och förpackningsstorlekar</h3>
+<table>
+  <tr><td>Format</td><td>AU, VST3, AAX (osignerad) och fristående app. Universal binary för Apple Silicon och Intel.</td></tr>
+  <tr><td>Kanaler</td><td>Mono och stereo, plus sidechain i mono eller stereo</td></tr>
+  <tr><td>Samplingsfrekvens</td><td>44,1–192 kHz (testat)</td></tr>
+  <tr><td>CPU</td><td>Cirka 2–5 % av en processorkärna per stereoinstans</td></tr>
+</table>
+<table>
+  <tr><th>Detail</th><th>Upplösning</th><th>Fördröjning (44,1 / 48 kHz)</th></tr>
+  <tr><td>Low Latency</td><td>47 Hz</td><td>23 / 21 ms</td></tr>
+  <tr><td>Normal</td><td>23 Hz</td><td>46 / 43 ms</td></tr>
+  <tr><td>High</td><td>12 Hz</td><td>93 / 85 ms</td></tr>
+  <tr><td>Max</td><td>6 Hz</td><td>186 / 171 ms</td></tr>
+</table>
+<h3>Verkningsmekanism (för den nyfikne)</h3>
+<p>Ljudet delas upp i korta, överlappande fönster (STFT, 16× överlapp). Spektrumet förs över till ett rutnät med 64 punkter per oktav.
+En detaljkurva (bredd från Sharpness) jämförs med en referenskurva, som räknas fram med robust, lokalt linjär regression och lägger sig på
+övertonstopparna. Därför räknas vanliga toner inte som resonanser. Det som sticker ut, plus bandkurvan och minus en tröskel från Selectivity och
+en statistisk brusgräns, blir dämpningen. Den får attack och release per frekvens, jämnas ut över frekvens och appliceras som ett
+minimumfas- eller nollfasfilter.</p>
+<h3>Uppmätt effekt</h3>
+<ul>
+  <li>En resonans på +9 dB dämpas 3,1, 6,2 och 8,0 dB vid Depth 6, 12 och 24. Resten av spektrumet ändras under 0,3 dB.</li>
+  <li>Brus och harmoniska toner påverkas mindre än 0,1 dB. Depth 0 ger en ren fördröjning (avvikelse under −140 dBFS).</li>
+  <li>Förekon före trumslag ligger 75 dB under slaget med minimumfas. Resultatet är nivåoberoende.</li>
+</ul>
+<h3>Tillverkare</h3>
+<p>Lindra Audio. Byggt med JUCE 9 under licensen AGPLv3, så den som delar pluginet ska också dela källkoden.</p>
+
+<p class="footer">Lindra 1.4 · skapad för studenter och lärare vid Kungliga Musikhögskolan.
+Denna bipacksedel ändrades senast 2026-12-02. Innehållet gäller ljud, inte människor.</p>
+</div>
 </body>
 </html>

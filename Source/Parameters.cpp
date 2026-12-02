@@ -90,18 +90,22 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
                                           juce::AudioParameterChoiceAttributes().withAutomatable (false)));
     layout.add (std::make_unique<Choice> (id (phase), "Phase", phaseChoices(), 0));
 
-    layout.add (std::make_unique<Bool> (id (lowCutOn), "Low Cut On", true));
+    layout.add (std::make_unique<Bool> (id (lowCutOn), "Low Cut On", false));
     layout.add (std::make_unique<Float> (id (lowCutFreq), "Low Cut Freq", logRange (10.0f, 2000.0f), 60.0f, hzAttr()));
     layout.add (std::make_unique<Choice> (id (lowCutSlope), "Low Cut Slope", slopeChoices(), 1));
+    layout.add (std::make_unique<Float> (id (lowCutQ), "Low Cut Q", logRange (0.3f, 4.0f, 0.001f), CurveSettings::neutralQ,
+                                         FloatAttr().withStringFromValueFunction ([] (float x, int) { return juce::String (x, 2); })));
     layout.add (std::make_unique<Bool> (id (highCutOn), "High Cut On", false));
     layout.add (std::make_unique<Float> (id (highCutFreq), "High Cut Freq", logRange (1000.0f, 22000.0f), 20000.0f, hzAttr()));
     layout.add (std::make_unique<Choice> (id (highCutSlope), "High Cut Slope", slopeChoices(), 1));
+    layout.add (std::make_unique<Float> (id (highCutQ), "High Cut Q", logRange (0.3f, 4.0f, 0.001f), CurveSettings::neutralQ,
+                                         FloatAttr().withStringFromValueFunction ([] (float x, int) { return juce::String (x, 2); })));
 
     for (int b = 0; b < CurveSettings::numBands; ++b)
     {
         const auto def = bandDefault (b);
         const auto name = "Band " + juce::String (b + 1) + " ";
-        layout.add (std::make_unique<Bool> (id (bandId (b, "on")), name + "On", true));
+        layout.add (std::make_unique<Bool> (id (bandId (b, "on")), name + "On", false));
         layout.add (std::make_unique<Choice> (id (bandId (b, "type")), name + "Type", bandTypeChoices(), (int) def.type));
         layout.add (std::make_unique<Float> (id (bandId (b, "freq")), name + "Freq", logRange (20.0f, 20000.0f), def.freq, hzAttr()));
         layout.add (std::make_unique<Float> (id (bandId (b, "gain")), name + "Sensitivity",
@@ -131,8 +135,8 @@ void Pointers::init (juce::AudioProcessorValueTreeState& s)
     stereo = get (params::stereo);         sidechain = get (params::sidechain);
     resolution = get (params::resolution);
     phase = get (params::phase);
-    lcOn = get (lowCutOn);  lcFreq = get (lowCutFreq);  lcSlope = get (lowCutSlope);
-    hcOn = get (highCutOn); hcFreq = get (highCutFreq); hcSlope = get (highCutSlope);
+    lcOn = get (lowCutOn);  lcFreq = get (lowCutFreq);  lcSlope = get (lowCutSlope);  lcQ = get (lowCutQ);
+    hcOn = get (highCutOn); hcFreq = get (highCutFreq); hcSlope = get (highCutSlope); hcQ = get (highCutQ);
 
     for (int b = 0; b < CurveSettings::numBands; ++b)
     {
@@ -151,9 +155,11 @@ CurveSettings Pointers::readCurve() const noexcept
     c.lowCutOn = lcOn->load() > 0.5f;
     c.lowCutFreq = lcFreq->load();
     c.lowCutSlope = juce::roundToInt (lcSlope->load());
+    c.lowCutQ = lcQ->load();
     c.highCutOn = hcOn->load() > 0.5f;
     c.highCutFreq = hcFreq->load();
     c.highCutSlope = juce::roundToInt (hcSlope->load());
+    c.highCutQ = hcQ->load();
 
     for (size_t b = 0; b < c.bands.size(); ++b)
     {

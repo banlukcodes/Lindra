@@ -14,11 +14,11 @@ namespace
     constexpr float specTopDb = -6.0f, specBottomDb = -100.0f;
     constexpr float reductionRangeDb = 24.0f;
     constexpr float reductionHeight = 0.5f;       // share of the plot used by -24 dB
-    constexpr float sensRangeDb = 24.0f;
-    constexpr float sensCentre = 0.62f, sensHeight = 0.3f;   // +-24 dB spans 32 %..92 % of the height
+    constexpr float sensCentre = 0.62f, sensHeight = 0.3f;   // +-range spans 32 %..92 % of the height
     constexpr float nodeRadius = 8.5f;
+    constexpr float rangeSteps[] = { 6.0f, 12.0f, 18.0f, 24.0f };
 
-    /** Each node has its own flavour: L/H neutral, the bands like a box of assorted lozenges. */
+    /** The bands are like a box of assorted lozenges; low and high cut are neutral. */
     juce::Colour nodeFlavour (int node)
     {
         switch (node)
@@ -61,8 +61,8 @@ SpectrumView::SpectrumView (LindraAudioProcessor& p) : processor (p)
     auto& s = processor.apvts;
     auto get = [&s] (const juce::String& id) { return s.getParameter (id); };
 
-    nodes[0] = { get (params::lowCutOn), get (params::lowCutFreq), nullptr, nullptr, nullptr, get (params::lowCutSlope) };
-    nodes[5] = { get (params::highCutOn), get (params::highCutFreq), nullptr, nullptr, nullptr, get (params::highCutSlope) };
+    nodes[0] = { get (params::lowCutOn), get (params::lowCutFreq), nullptr, get (params::lowCutQ), nullptr, get (params::lowCutSlope) };
+    nodes[5] = { get (params::highCutOn), get (params::highCutFreq), nullptr, get (params::highCutQ), nullptr, get (params::highCutSlope) };
 
     for (int b = 0; b < CurveSettings::numBands; ++b)
         nodes[(size_t) b + 1] = { get (params::bandId (b, "on")), get (params::bandId (b, "freq")), get (params::bandId (b, "gain")),
@@ -74,9 +74,9 @@ SpectrumView::SpectrumView (LindraAudioProcessor& p) : processor (p)
     targetIn.fill (-160.0f);
     targetOut.fill (-160.0f);
 
-    setTooltip ("Drag the points to tell Lindra where to work harder (up) or softer (down). "
-                "Scroll on a point to change its width. Double-click resets a band, right-click for more options. "
-                "L and H are the low and high cut of the processing range.");
+    setTooltip ("Click to add a band: the ghost point shows what you get (low/high cut at the edges, shelves next to them, "
+                "bells in the middle). Raise a band to make Lindra work harder there, lower it to leave that region alone. "
+                "Drag to move, scroll to change width or slope, double-click or Alt-click to remove, right-click for options.");
 }
 
 //==============================================================================
@@ -101,15 +101,31 @@ void SpectrumView::setAsGesture (juce::RangedAudioParameter* p, float realValue)
     p->endChangeGesture();
 }
 
+bool SpectrumView::isActive (int node) const
+{
+    return value (nodes[(size_t) node].on) > 0.5f;
+}
+
+int SpectrumView::freeBand() const
+{
+    for (int i = 1; i <= CurveSettings::numBands; ++i)
+        if (! isActive (i))
+            return i;
+
+    return -1;
+}
+
 CurveSettings SpectrumView::readCurve() const
 {
     CurveSettings c;
-    c.lowCutOn = value (nodes[0].on) > 0.5f;
+    c.lowCutOn = isActive (0);
     c.lowCutFreq = value (nodes[0].freq);
     c.lowCutSlope = juce::roundToInt (value (nodes[0].slope));
-    c.highCutOn = value (nodes[5].on) > 0.5f;
+    c.lowCutQ = value (nodes[0].q);
+    c.highCutOn = isActive (5);
     c.highCutFreq = value (nodes[5].freq);
     c.highCutSlope = juce::roundToInt (value (nodes[5].slope));
+    c.highCutQ = value (nodes[5].q);
 
     for (int b = 0; b < CurveSettings::numBands; ++b)
     {
@@ -120,6 +136,35 @@ CurveSettings SpectrumView::readCurve() const
         band.freq = value (n.freq);
         band.gainDb = value (n.gain);
         band.q = value (n.q);
+    }
+
+    return c;
+}
+
+CurveSettings SpectrumView::withGhost (CurveSettings c) const
+{
+    switch (ghost.kind)
+    {
+        case Kind::LowCut:
+            c.lowCutOn = true; c.lowCutFreq = ghost.freq; c.lowCutSlope = 1; c.lowCutQ = CurveSettings::neutralQ;
+            break;
+
+        case Kind::HighCut:
+            c.highCutOn = true; c.highCutFreq = ghost.freq; c.highCutSlope = 1; c.highCutQ = CurveSettings::neutralQ;
+            break;
+
+        case Kind::Bell:
+        case Kind::LowShelf:
+        case Kind::HighShelf:
+        {
+            auto& band = c.bands[(size_t) juce::jlimit (0, CurveSettings::numBands - 1, ghost.node - 1)];
+            band.enabled = true;
+            band.type = ghost.kind == Kind::Bell ? BandType::Bell : (ghost.kind == Kind::LowShelf ? BandType::LowShelf : BandType::HighShelf);
+            band.freq = ghost.freq;
+            band.gainDb = ghost.gainDb;
+            band.q = ghost.kind == Kind::Bell ? 1.0f : 0.71f;
+            break;
+        }
     }
 
     return c;
@@ -149,19 +194,12 @@ float SpectrumView::yReduction (float db) const noexcept
 
 float SpectrumView::ySensitivity (float db) const noexcept
 {
-    return plot.getY() + plot.getHeight() * (sensCentre - (db / sensRangeDb) * sensHeight);
+    return plot.getY() + plot.getHeight() * (sensCentre - (db / shownRange) * sensHeight);
 }
 
 float SpectrumView::sensitivityForY (float y) const noexcept
 {
-    return ((sensCentre - (y - plot.getY()) / juce::jmax (1.0f, plot.getHeight())) / sensHeight) * sensRangeDb;
-}
-
-float SpectrumView::displayCurveDb (const CurveSettings& curve, float hz) noexcept
-{
-    const float cut = cutWeight (curve.lowCutOn, curve.lowCutFreq, curve.lowCutSlope, false, hz)
-                    * cutWeight (curve.highCutOn, curve.highCutFreq, curve.highCutSlope, true, hz);
-    return totalOffsetDb (curve, hz) + 20.0f * std::log10 (std::max (cut, 1.0e-4f));
+    return ((sensCentre - (y - plot.getY()) / juce::jmax (1.0f, plot.getHeight())) / sensHeight) * shownRange;
 }
 
 float SpectrumView::reductionAt (float hz) const noexcept
@@ -180,9 +218,18 @@ juce::Point<float> SpectrumView::nodePosition (int node) const
     const auto& n = nodes[(size_t) node];
     const float margin = nodeRadius + 4.0f;
     const float x = juce::jlimit (plot.getX() + margin, plot.getRight() - margin, xForFreq (juce::jlimit (minHz, maxHz, value (n.freq))));
-    // Bands sit at their own gain; L and H ride on the curve at their cutoff frequency.
-    const float y = isCut (node) ? ySensitivity (displayCurveDb (readCurve(), freqForX (x))) : ySensitivity (value (n.gain));
-    return { x, y };
+
+    // Bands sit at their gain. A cut sits on the curve at its cutoff, where the height is set by
+    // its Q (resonance), so dragging it up and down changes the Q, like in an EQ.
+    const float y = isCut (node) ? ySensitivity (curveDb (readCurve(), value (n.freq))) : ySensitivity (value (n.gain));
+    return { x, juce::jlimit (plot.getY() + margin, plot.getBottom() - margin, y) };
+}
+
+juce::Point<float> SpectrumView::ghostPosition() const
+{
+    const float x = xForFreq (ghost.freq);
+    const bool cut = ghost.kind == Kind::LowCut || ghost.kind == Kind::HighCut;
+    return { x, cut ? ySensitivity (curveDb (withGhost (readCurve()), ghost.freq)) : ySensitivity (ghost.gainDb) };
 }
 
 int SpectrumView::nodeAt (juce::Point<float> p) const
@@ -192,6 +239,9 @@ int SpectrumView::nodeAt (juce::Point<float> p) const
 
     for (int i = 0; i < numNodes; ++i)
     {
+        if (! isActive (i))
+            continue;
+
         const float d = nodePosition (i).getDistanceFrom (p);
 
         if (d < bestDist || (d <= bestDist + 0.5f && i == hoverNode))
@@ -207,18 +257,17 @@ int SpectrumView::nodeAt (juce::Point<float> p) const
 juce::String SpectrumView::nodeDescription (int node) const
 {
     const auto& n = nodes[(size_t) node];
-    const bool on = value (n.on) > 0.5f;
 
     if (isCut (node))
     {
         const auto slope = params::slopeChoices()[juce::roundToInt (value (n.slope))];
         return juce::String (node == 0 ? "Low cut" : "High cut") + "  " + params::formatHz (value (n.freq)) + "  " + slope
-             + (on ? "" : "  (off)");
+             + "  Q " + juce::String (value (n.q), 2);
     }
 
     const auto type = params::bandTypeChoices()[juce::roundToInt (value (n.type))];
-    return "Band " + juce::String (node) + " " + type + "  " + params::formatHz (value (n.freq)) + "  "
-         + params::formatDb (value (n.gain), true) + "  Q " + juce::String (value (n.q), 2) + (on ? "" : "  (off)");
+    return type + "  " + params::formatHz (value (n.freq)) + "  " + params::formatDb (value (n.gain), true)
+         + "  Q " + juce::String (value (n.q), 2);
 }
 
 //==============================================================================
@@ -270,6 +319,49 @@ void SpectrumView::advance (const AnalyzerFrame* f, float dt)
     }
 
     shownMax += (targetMax - shownMax) * (targetMax > shownMax ? upRed : 1.0f - std::exp (-dt / 0.5f));
+    updateRange (dt);
+    repaint();
+}
+
+void SpectrumView::updateRange (float dt)
+{
+    // The curve's scale follows the biggest adjustment in steps, like FabFilter's display range.
+    // Every point must fit: bands by their gain, cuts by where they sit on the curve.
+    float needed = 0.0f;
+    const auto curve = readCurve();
+
+    for (int i = 0; i < numNodes; ++i)
+    {
+        if (! isActive (i))
+            continue;
+
+        needed = std::max (needed, isCut (i) ? std::abs (curveDb (curve, value (nodes[(size_t) i].freq)))
+                                             : std::abs (value (nodes[(size_t) i].gain)));
+    }
+
+    float target = rangeSteps[std::size (rangeSteps) - 1];
+
+    for (float step : rangeSteps)
+    {
+        if (needed <= step * 0.92f)
+        {
+            target = step;
+            break;
+        }
+    }
+
+    if (dragNode >= 0)
+        target = std::max (target, targetRange);   // never shrink under the mouse
+
+    targetRange = target;
+    shownRange += (targetRange - shownRange) * (1.0f - std::exp (-dt / 0.15f));
+}
+
+void SpectrumView::previewGhostAt (juce::Point<float> rel)
+{
+    mouseInside = true;
+    mousePos = { plot.getX() + rel.x * plot.getWidth(), plot.getY() + rel.y * plot.getHeight() };
+    updateGhost (mousePos);
     repaint();
 }
 
@@ -306,8 +398,8 @@ void SpectrumView::paint (juce::Graphics& g)
         for (float x = plot.getX(); x < plot.getRight(); x += 3.0f)
         {
             const float f = freqForX (x + 1.5f);
-            const float w = cutWeight (curve.lowCutOn, curve.lowCutFreq, curve.lowCutSlope, false, f)
-                          * cutWeight (curve.highCutOn, curve.highCutFreq, curve.highCutSlope, true, f);
+            const float w = cutWeight (curve.lowCutOn, curve.lowCutFreq, curve.lowCutSlope, curve.lowCutQ, false, f)
+                          * cutWeight (curve.highCutOn, curve.highCutFreq, curve.highCutSlope, curve.highCutQ, true, f);
 
             if (w < 0.995f)
             {
@@ -316,8 +408,16 @@ void SpectrumView::paint (juce::Graphics& g)
             }
         }
 
-        drawSensitivity (g, curve);
+        drawCurve (g, curve, false);
+
+        if (ghost.visible && dragNode < 0)
+            drawCurve (g, withGhost (curve), true);
+
         drawNodes (g);
+
+        if (ghost.visible && dragNode < 0)
+            drawGhost (g);
+
         drawReadouts (g);
     }
 
@@ -358,12 +458,11 @@ void SpectrumView::drawGrid (juce::Graphics& g)
                     juce::Justification::centredRight, false);
     }
 
-    // Sensitivity zero line and scale
+    // Sensitivity zero line
     const float y0 = ySensitivity (0.0f);
     g.setColour (Palette::curve.withAlpha (0.18f));
     const float dash[] = { 4.0f, 4.0f };
     g.drawDashedLine (juce::Line<float> (plot.getX(), y0, plot.getRight(), y0), dash, 2, 1.0f);
-
 }
 
 void SpectrumView::drawAnalyzer (juce::Graphics& g)
@@ -470,17 +569,22 @@ void SpectrumView::drawReduction (juce::Graphics& g)
     g.strokePath (line, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 
-void SpectrumView::drawSensitivity (juce::Graphics& g, const CurveSettings& curve)
+void SpectrumView::drawCurve (juce::Graphics& g, const CurveSettings& curve, bool asGhost)
 {
-    // Scale for the bands (+-24 dB), on top of the analyser so it stays readable
-    g.setFont (makeFont (10.5f, true));
-
-    for (float db : { 24.0f, 12.0f, 0.0f, -12.0f, -24.0f })
+    if (! asGhost)
     {
-        const float y = ySensitivity (db);
-        g.setColour (Palette::curve.withAlpha (0.5f));
-        g.drawText ((db > 0.0f ? "+" : "") + juce::String ((int) db), juce::Rectangle<float> (plot.getX() + 8.0f, y - 7.0f, 30.0f, 14.0f),
-                    juce::Justification::centredLeft, false);
+        // Scale for the curve, on top of the analyser so it stays readable. The numbers follow
+        // the step the scale is heading for; their positions glide with the animation.
+        g.setFont (makeFont (10.5f, true));
+
+        for (float f : { 1.0f, 0.5f, 0.0f, -0.5f, -1.0f })
+        {
+            const float db = f * targetRange;
+            const float y = ySensitivity (db);
+            g.setColour (Palette::curve.withAlpha (0.5f));
+            g.drawText ((db > 0.0f ? "+" : "") + juce::String (db, std::abs (db - std::round (db)) > 0.01f ? 1 : 0),
+                        juce::Rectangle<float> (plot.getX() + 8.0f, y - 7.0f, 34.0f, 14.0f), juce::Justification::centredLeft, false);
+        }
     }
 
     juce::Path line, area;
@@ -490,7 +594,7 @@ void SpectrumView::drawSensitivity (juce::Graphics& g, const CurveSettings& curv
 
     for (float x = plot.getX(); x <= plot.getRight() + 0.5f; x += 2.0f)
     {
-        const float db = displayCurveDb (curve, freqForX (x));
+        const float db = curveDb (curve, freqForX (x));
         const float y = juce::jmin (ySensitivity (db), plot.getBottom() + 4.0f);
         any = any || std::abs (db) > 0.05f;
 
@@ -510,6 +614,16 @@ void SpectrumView::drawSensitivity (juce::Graphics& g, const CurveSettings& curv
     area.lineTo (plot.getRight(), y0);
     area.closeSubPath();
 
+    if (asGhost)
+    {
+        juce::Path dashed;
+        const float dashes[] = { 5.0f, 4.0f };
+        juce::PathStrokeType (1.6f).createDashedStroke (dashed, line, dashes, 2);
+        g.setColour (Palette::curve.withAlpha (0.35f));
+        g.fillPath (dashed);
+        return;
+    }
+
     if (any)
     {
         g.setColour (Palette::curve.withAlpha (0.05f));
@@ -524,12 +638,12 @@ void SpectrumView::drawNodes (juce::Graphics& g)
 {
     for (int i = 0; i < numNodes; ++i)
     {
-        const auto& n = nodes[(size_t) i];
-        const bool on = value (n.on) > 0.5f;
+        if (! isActive (i))
+            continue;
+
         const bool active = (i == hoverNode || i == dragNode);
-        const auto c = nodePosition (i);
         const float r = nodeRadius + (active ? 1.5f : 0.0f);
-        const auto box = juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (c);
+        const auto box = juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (nodePosition (i));
         const auto flavour = nodeFlavour (i);
 
         if (active)
@@ -538,41 +652,80 @@ void SpectrumView::drawNodes (juce::Graphics& g)
             g.fillEllipse (box.expanded (6.0f));
         }
 
-        if (isCut (i))
-        {
-            const float corner = 5.0f;
-
-            if (on)
-            {
-                g.setGradientFill (candyGradient (flavour, box));
-                g.fillRoundedRectangle (box, corner);
-                drawGloss (g, box, corner, 0.25f);
-            }
-            else
-            {
-                g.setColour (Palette::panel);
-                g.fillRoundedRectangle (box, corner);
-                g.setColour (Palette::textFaint);
-                g.drawRoundedRectangle (box, corner, 1.2f);
-            }
-        }
-        else if (on)
-        {
-            drawLozenge (g, box, flavour, true);
-        }
-        else
-        {
-            g.setColour (Palette::panel);
-            g.fillEllipse (box);
-            g.setColour (Palette::textFaint);
-            g.drawEllipse (box, 1.2f);
-        }
-
-        g.setColour (on ? juce::Colours::white : Palette::textFaint);
-        g.setFont (makeFont (12.0f, "Bold"));
-        const auto label = i == 0 ? juce::String ("L") : (i == numNodes - 1 ? juce::String ("H") : juce::String (i));
-        g.drawText (label, box.translated (0.0f, 0.5f), juce::Justification::centred, false);
+        drawLozenge (g, box, flavour, true);
     }
+}
+
+void SpectrumView::drawGhost (juce::Graphics& g)
+{
+    const auto c = ghostPosition();
+    const auto box = juce::Rectangle<float> (nodeRadius * 2.0f, nodeRadius * 2.0f).withCentre (c);
+
+    g.beginTransparencyLayer (0.45f);
+    drawLozenge (g, box, nodeFlavour (ghost.node), false);
+    g.endTransparencyLayer();
+
+    // A small badge with the shape of the band that a click creates
+    auto badge = juce::Rectangle<float> (34.0f, 22.0f).withPosition (c.x + 14.0f, c.y - 34.0f);
+
+    if (badge.getRight() > plot.getRight() - 6.0f)
+        badge.setX (c.x - 14.0f - badge.getWidth());
+
+    if (badge.getY() < plot.getY() + 6.0f)
+        badge.setY (c.y + 14.0f);
+
+    juce::Path shape;
+    shape.addRoundedRectangle (badge, 7.0f);
+    juce::DropShadow (juce::Colours::black.withAlpha (0.12f), 6, { 0, 1 }).drawForPath (g, shape);
+    g.setColour (Palette::panel);
+    g.fillPath (shape);
+    g.setColour (Palette::outline);
+    g.strokePath (shape, juce::PathStrokeType (1.0f));
+    drawKindIcon (g, badge.reduced (7.0f, 5.0f), ghost.kind, Palette::curve);
+}
+
+void SpectrumView::drawKindIcon (juce::Graphics& g, juce::Rectangle<float> r, Kind kind, juce::Colour colour)
+{
+    const float l = r.getX(), t = r.getY(), w = r.getWidth(), b = r.getBottom(), cx = r.getCentreX();
+    juce::Path p;
+
+    switch (kind)
+    {
+        case Kind::Bell:
+            p.startNewSubPath (l, b);
+            p.cubicTo (l + w * 0.32f, b, cx - w * 0.16f, t, cx, t);
+            p.cubicTo (cx + w * 0.16f, t, l + w * 0.68f, b, l + w, b);
+            break;
+
+        case Kind::LowShelf:
+            p.startNewSubPath (l, t);
+            p.lineTo (l + w * 0.22f, t);
+            p.cubicTo (cx, t, cx, b, l + w * 0.78f, b);
+            p.lineTo (l + w, b);
+            break;
+
+        case Kind::HighShelf:
+            p.startNewSubPath (l, b);
+            p.lineTo (l + w * 0.22f, b);
+            p.cubicTo (cx, b, cx, t, l + w * 0.78f, t);
+            p.lineTo (l + w, t);
+            break;
+
+        case Kind::LowCut:
+            p.startNewSubPath (l + w * 0.08f, b);
+            p.cubicTo (l + w * 0.3f, t + (b - t) * 0.1f, cx, t, l + w * 0.65f, t);
+            p.lineTo (l + w, t);
+            break;
+
+        case Kind::HighCut:
+            p.startNewSubPath (l, t);
+            p.lineTo (l + w * 0.35f, t);
+            p.cubicTo (cx, t, l + w * 0.7f, t + (b - t) * 0.1f, l + w * 0.92f, b);
+            break;
+    }
+
+    g.setColour (colour);
+    g.strokePath (p, juce::PathStrokeType (1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 
 void SpectrumView::drawLabelBox (juce::Graphics& g, juce::Point<float> anchor, const juce::String& text, juce::Colour colour)
@@ -608,7 +761,7 @@ void SpectrumView::drawReadouts (juce::Graphics& g)
 
     const int shownNode = dragNode >= 0 ? dragNode : hoverNode;
 
-    if (shownNode >= 0)
+    if (shownNode >= 0 && isActive (shownNode))
     {
         drawLabelBox (g, nodePosition (shownNode), nodeDescription (shownNode), nodeFlavour (shownNode));
         return;
@@ -631,24 +784,106 @@ void SpectrumView::drawReadouts (juce::Graphics& g)
 }
 
 //==============================================================================
+void SpectrumView::updateGhost (juce::Point<float> p)
+{
+    ghost.visible = false;
+
+    if (! plot.contains (p) || dragNode >= 0 || nodeAt (p) >= 0)
+        return;
+
+    // Where you are decides what a click creates: cuts at the very edges, shelves next to them,
+    // bells in the middle. A taken cut falls back to a shelf.
+    const float t = (p.x - plot.getX()) / juce::jmax (1.0f, plot.getWidth());
+    Kind kind = t < 0.07f ? Kind::LowCut : (t > 0.93f ? Kind::HighCut : (t < 0.2f ? Kind::LowShelf : (t > 0.8f ? Kind::HighShelf : Kind::Bell)));
+    int node = -1;
+
+    if (kind == Kind::LowCut)   { if (! isActive (0)) node = 0; else kind = Kind::LowShelf; }
+    if (kind == Kind::HighCut)  { if (! isActive (5)) node = 5; else kind = Kind::HighShelf; }
+
+    if (node < 0)
+        node = freeBand();
+
+    if (node < 0)
+        return;   // all bands are in use
+
+    ghost.visible = true;
+    ghost.node = node;
+    ghost.kind = kind;
+    ghost.freq = freqForX (p.x);
+    ghost.gainDb = isCut (node) ? 0.0f : std::round (juce::jlimit (-24.0f, 24.0f, sensitivityForY (p.y)) * 10.0f) / 10.0f;
+}
+
+void SpectrumView::createFromGhost (juce::Point<float> mouse)
+{
+    const int n = ghost.node;
+    auto& np = nodes[(size_t) n];
+
+    if (isCut (n))
+    {
+        setAsGesture (np.slope, 1.0f);
+        setAsGesture (np.q, CurveSettings::neutralQ);
+        setAsGesture (np.freq, ghost.freq);
+    }
+    else
+    {
+        const auto type = ghost.kind == Kind::Bell ? BandType::Bell : (ghost.kind == Kind::LowShelf ? BandType::LowShelf : BandType::HighShelf);
+        setAsGesture (np.type, (float) type);
+        setAsGesture (np.q, type == BandType::Bell ? 1.0f : 0.71f);
+        setAsGesture (np.freq, ghost.freq);
+        setAsGesture (np.gain, ghost.gainDb);
+    }
+
+    setAsGesture (np.on, 1.0f);
+    ghost.visible = false;
+    beginDrag (n, mouse);   // keep the mouse down and drag on, like in FabFilter
+}
+
+void SpectrumView::beginDrag (int n, juce::Point<float> mouse)
+{
+    dragNode = n;
+    hoverNode = n;
+    dragOffset = nodePosition (n) - mouse;
+    auto& np = nodes[(size_t) n];
+    np.freq->beginChangeGesture();
+
+    if (auto* vertical = isCut (n) ? np.q : np.gain)
+        vertical->beginChangeGesture();
+}
+
+void SpectrumView::deleteNode (int n)
+{
+    auto& p = nodes[(size_t) n];
+
+    for (auto* param : { p.on, p.freq, p.gain, p.q, p.type, p.slope })
+    {
+        if (param != nullptr)
+        {
+            param->beginChangeGesture();
+            param->setValueNotifyingHost (param->getDefaultValue());
+            param->endChangeGesture();
+        }
+    }
+
+    if (hoverNode == n)
+        hoverNode = -1;
+}
+
+//==============================================================================
 void SpectrumView::mouseEnter (const juce::MouseEvent& e)
 {
     mouseInside = true;
     mousePos = e.position;
+    updateGhost (e.position);
 }
 
 void SpectrumView::mouseMove (const juce::MouseEvent& e)
 {
     mouseInside = true;
     mousePos = e.position;
-    const int n = nodeAt (e.position);
-
-    if (n != hoverNode)
-    {
-        hoverNode = n;
-        setMouseCursor (n >= 0 ? juce::MouseCursor::DraggingHandCursor : juce::MouseCursor::NormalCursor);
-    }
-
+    hoverNode = nodeAt (e.position);
+    updateGhost (e.position);
+    setMouseCursor (hoverNode >= 0 ? juce::MouseCursor::DraggingHandCursor
+                                   : (ghost.visible ? juce::MouseCursor::CrosshairCursor : juce::MouseCursor::NormalCursor));
     repaint();
 }
 
@@ -656,6 +891,7 @@ void SpectrumView::mouseExit (const juce::MouseEvent&)
 {
     mouseInside = false;
     hoverNode = -1;
+    ghost.visible = false;
     repaint();
 }
 
@@ -664,9 +900,15 @@ void SpectrumView::mouseDown (const juce::MouseEvent& e)
     const int n = nodeAt (e.position);
 
     if (n < 0)
-        return;
+    {
+        updateGhost (e.position);
 
-    auto& np = nodes[(size_t) n];
+        if (ghost.visible && ! e.mods.isPopupMenu())
+            createFromGhost (e.position);
+
+        repaint();
+        return;
+    }
 
     if (e.mods.isPopupMenu())
     {
@@ -676,20 +918,12 @@ void SpectrumView::mouseDown (const juce::MouseEvent& e)
 
     if (e.mods.isAltDown())
     {
-        setAsGesture (np.on, value (np.on) > 0.5f ? 0.0f : 1.0f);
+        deleteNode (n);
+        repaint();
         return;
     }
 
-    dragNode = n;
-    dragOffset = nodePosition (n) - e.position;
-
-    if (value (np.on) < 0.5f)
-        setAsGesture (np.on, 1.0f);
-
-    np.freq->beginChangeGesture();
-
-    if (np.gain != nullptr)
-        np.gain->beginChangeGesture();
+    beginDrag (n, e.position);
 }
 
 void SpectrumView::mouseDrag (const juce::MouseEvent& e)
@@ -701,15 +935,26 @@ void SpectrumView::mouseDrag (const juce::MouseEvent& e)
 
     auto& np = nodes[(size_t) dragNode];
     const auto pos = e.position + dragOffset;
-    set (np.freq, freqForX (juce::jlimit (plot.getX(), plot.getRight(), pos.x)));
+    const float freq = freqForX (juce::jlimit (plot.getX(), plot.getRight(), pos.x));
+    set (np.freq, freq);
 
-    if (np.gain != nullptr)
-        set (np.gain, juce::jlimit (-sensRangeDb, sensRangeDb, sensitivityForY (pos.y)));
+    if (isCut (dragNode))
+    {
+        // The node sits on the curve at the cutoff, where the cut's own height is exactly its Q.
+        auto rest = readCurve();
+        (dragNode == 0 ? rest.lowCutOn : rest.highCutOn) = false;
+        const float wantedDb = sensitivityForY (pos.y);
+        set (np.q, juce::jlimit (0.3f, 4.0f, std::pow (10.0f, (wantedDb - curveDb (rest, freq)) / 20.0f)));
+    }
+    else
+    {
+        set (np.gain, juce::jlimit (-24.0f, 24.0f, sensitivityForY (pos.y)));
+    }
 
     repaint();
 }
 
-void SpectrumView::mouseUp (const juce::MouseEvent&)
+void SpectrumView::mouseUp (const juce::MouseEvent& e)
 {
     if (dragNode < 0)
         return;
@@ -717,10 +962,11 @@ void SpectrumView::mouseUp (const juce::MouseEvent&)
     auto& np = nodes[(size_t) dragNode];
     np.freq->endChangeGesture();
 
-    if (np.gain != nullptr)
-        np.gain->endChangeGesture();
+    if (auto* vertical = isCut (dragNode) ? np.q : np.gain)
+        vertical->endChangeGesture();
 
     dragNode = -1;
+    hoverNode = nodeAt (e.position);
     repaint();
 }
 
@@ -728,15 +974,12 @@ void SpectrumView::mouseDoubleClick (const juce::MouseEvent& e)
 {
     const int n = nodeAt (e.position);
 
-    if (n < 0)
-        return;
-
-    auto& np = nodes[(size_t) n];
-
-    if (isCut (n))
-        setAsGesture (np.on, value (np.on) > 0.5f ? 0.0f : 1.0f);
-    else
-        setAsGesture (np.gain, 0.0f);
+    if (n >= 0)
+    {
+        deleteNode (n);
+        updateGhost (e.position);
+        repaint();
+    }
 }
 
 void SpectrumView::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel)
@@ -753,14 +996,9 @@ void SpectrumView::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseW
     const float delta = (wheel.isReversed ? -wheel.deltaY : wheel.deltaY);
 
     if (isCut (n))
-    {
-        const int slope = juce::jlimit (0, 3, juce::roundToInt (value (np.slope)) + (delta > 0 ? 1 : -1));
-        setAsGesture (np.slope, (float) slope);
-    }
+        setAsGesture (np.slope, (float) juce::jlimit (0, 3, juce::roundToInt (value (np.slope)) + (delta > 0 ? 1 : -1)));
     else
-    {
         setAsGesture (np.q, juce::jlimit (0.1f, 10.0f, value (np.q) * std::exp (delta * 1.2f)));
-    }
 
     repaint();
 }
@@ -770,15 +1008,15 @@ void SpectrumView::showNodeMenu (int n)
     auto& np = nodes[(size_t) n];
     juce::PopupMenu m;
     m.setLookAndFeel (&getLookAndFeel());
-    m.addSectionHeader (isCut (n) ? (n == 0 ? "Low cut" : "High cut") : "Band " + juce::String (n));
-    m.addItem (1, "Enabled", true, value (np.on) > 0.5f);
-    m.addSeparator();
+    m.addSectionHeader (isCut (n) ? (n == 0 ? "Low cut" : "High cut") : "Band");
 
     if (isCut (n))
     {
         const auto slopes = params::slopeChoices();
         for (int i = 0; i < slopes.size(); ++i)
             m.addItem (10 + i, slopes[i], true, juce::roundToInt (value (np.slope)) == i);
+
+        m.addItem (3, "No resonance (Q 0.71)", std::abs (value (np.q) - CurveSettings::neutralQ) > 0.005f);
     }
     else
     {
@@ -788,7 +1026,7 @@ void SpectrumView::showNodeMenu (int n)
     }
 
     m.addSeparator();
-    m.addItem (2, isCut (n) ? "Reset" : "Reset band");
+    m.addItem (2, "Delete");
 
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this)
                                                .withTargetScreenArea (localAreaToGlobal (juce::Rectangle<int> (1, 1).withPosition (nodePosition (n).toInt()))),
@@ -799,18 +1037,12 @@ void SpectrumView::showNodeMenu (int n)
 
                          auto& p = safe->nodes[(size_t) n];
 
-                         if (result == 1)
-                             safe->setAsGesture (p.on, safe->value (p.on) > 0.5f ? 0.0f : 1.0f);
-                         else if (result >= 10)
+                         if (result >= 10)
                              safe->setAsGesture (isCut (n) ? p.slope : p.type, (float) (result - 10));
+                         else if (result == 3)
+                             safe->setAsGesture (p.q, CurveSettings::neutralQ);
                          else if (result == 2)
-                             for (auto* param : { p.on, p.freq, p.gain, p.q, p.type, p.slope })
-                                 if (param != nullptr)
-                                 {
-                                     param->beginChangeGesture();
-                                     param->setValueNotifyingHost (param->getDefaultValue());
-                                     param->endChangeGesture();
-                                 }
+                             safe->deleteNode (n);
 
                          safe->repaint();
                      });

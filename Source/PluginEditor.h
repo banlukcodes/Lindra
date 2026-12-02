@@ -23,6 +23,9 @@ public:
     /** Pulls analyser data and settles the display immediately (used for screenshots in tests). */
     void settleForSnapshot (int frames = 90);
 
+    /** Shows the band ghost at a relative position in the display (screenshots in tests). */
+    void previewGhostForSnapshot (juce::Point<float> relative)   { spectrum.previewGhostAt (relative); }
+
 private:
     void timerCallback() override;
     void tick (float dtSeconds);

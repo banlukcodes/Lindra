@@ -427,6 +427,15 @@ int main (int argc, char** argv)
         const double a0 = profile (resonant, r0.wetL, fs, skip).at (3000.0), a1 = profile (resonant, r1.wetL, fs, skip).at (3000.0);
         check (a1 > a0 + 0.5, "raising band 3 by 6 dB at 3 kHz increases processing there (" + juce::String (a0, 2) + " -> " + juce::String (a1, 2) + " dB)");
 
+        CurveSettings plainCut, resonantCut;
+        plainCut.lowCutOn = resonantCut.lowCutOn = true;
+        plainCut.lowCutFreq = resonantCut.lowCutFreq = 3000.0f;
+        resonantCut.lowCutQ = 2.0f;
+        const auto rp = run (resonant, resonant, fs, p6, Resolution::Normal, plainCut);
+        const auto rr = run (resonant, resonant, fs, p6, Resolution::Normal, resonantCut);
+        const double ap = profile (resonant, rp.wetL, fs, skip).at (3000.0), ar = profile (resonant, rr.wetL, fs, skip).at (3000.0);
+        check (ar > ap + 0.5, "a resonant low cut (Q 2) works harder at its corner (" + juce::String (ap, 2) + " -> " + juce::String (ar, 2) + " dB)");
+
         CurveSettings protect;
         protect.bands[2] = { true, BandType::Bell, 3000.0f, -12.0f, 1.0f };  // lowered = leave alone
         const auto r2 = run (resonant, resonant, fs, p6, Resolution::Normal, protect);

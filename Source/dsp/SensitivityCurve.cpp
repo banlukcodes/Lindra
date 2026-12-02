@@ -42,7 +42,7 @@ float bandGainDb (const BandSettings& b, float hz) noexcept
     return (float) (20.0 * std::log10 (std::max (1.0e-12, std::abs (h))));
 }
 
-float cutWeight (bool enabled, float cutoffHz, int slopeIndex, bool isHighCut, float hz) noexcept
+float cutWeight (bool enabled, float cutoffHz, int slopeIndex, float q, bool isHighCut, float hz) noexcept
 {
     if (! enabled || cutoffHz <= 0.0f || hz <= 0.0f)
         return 1.0f;
@@ -51,7 +51,21 @@ float cutWeight (bool enabled, float cutoffHz, int slopeIndex, bool isHighCut, f
     const int order = orders[std::clamp (slopeIndex, 0, 3)];
     const double u = isHighCut ? (double) cutoffHz / (double) hz : (double) hz / (double) cutoffHz;
     const double u2n = std::pow (u, 2.0 * order);
-    return (float) std::sqrt (u2n / (1.0 + u2n));
+    double w = std::sqrt (u2n / (1.0 + u2n));
+
+    // Resonance at the corner, like the Q of a cut filter in an EQ: the ratio between a
+    // resonant and a Butterworth second-order section (1 far from the corner, q / 0.707 at it).
+    const double Q = std::clamp ((double) q, 0.1, 10.0);
+
+    if (std::abs (Q - (double) CurveSettings::neutralQ) > 1.0e-4)
+    {
+        const double a = 1.0 - u * u;
+        const double num = a * a + 2.0 * u * u;
+        const double den = a * a + (u / Q) * (u / Q);
+        w *= std::sqrt (num / std::max (den, 1.0e-12));
+    }
+
+    return (float) w;
 }
 
 float totalOffsetDb (const CurveSettings& curve, float hz) noexcept
@@ -64,22 +78,23 @@ float totalOffsetDb (const CurveSettings& curve, float hz) noexcept
     return std::clamp (sum, -24.0f, 24.0f);
 }
 
+float curveDb (const CurveSettings& curve, float hz) noexcept
+{
+    const float cut = cutWeight (curve.lowCutOn, curve.lowCutFreq, curve.lowCutSlope, curve.lowCutQ, false, hz)
+                    * cutWeight (curve.highCutOn, curve.highCutFreq, curve.highCutSlope, curve.highCutQ, true, hz);
+    return totalOffsetDb (curve, hz) + 20.0f * std::log10 (std::max (cut, 1.0e-6f));
+}
+
 void computeCurve (const CurveSettings& curve, const float* freqs, int n, float* offsetDb, float* weight) noexcept
 {
     for (int i = 0; i < n; ++i)
     {
-        const float f = freqs[i];
-        const float offset = totalOffsetDb (curve, f);
-        float w = cutWeight (curve.lowCutOn, curve.lowCutFreq, curve.lowCutSlope, false, f)
-                * cutWeight (curve.highCutOn, curve.highCutFreq, curve.highCutSlope, true, f);
-
-        // Negative sensitivity both raises the threshold (via the offset) and scales
-        // the amount, so a band at -12 dB really does leave that region mostly alone.
-        if (offset < 0.0f)
-            w *= std::pow (10.0f, offset / 20.0f);
-
-        offsetDb[i] = offset;
-        weight[i] = w;
+        // Above 0 dB the curve lowers the threshold (Lindra listens harder there). Below 0 dB it
+        // raises the threshold and also scales the amount, so -12 dB really leaves a region mostly
+        // alone and the outside of a low/high cut is not processed at all.
+        const float total = curveDb (curve, freqs[i]);
+        offsetDb[i] = std::clamp (total, -24.0f, 24.0f);
+        weight[i] = total < 0.0f ? std::pow (10.0f, std::max (total, -120.0f) / 20.0f) : 1.0f;
     }
 }
 } // namespace lindra

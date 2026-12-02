@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="1.3.0"
+VERSION="1.4.0"
 BUILD=build
 OUT=Release
 ZIP="$OUT/Lindra-$VERSION-macOS.zip"

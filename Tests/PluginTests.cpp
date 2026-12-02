@@ -131,6 +131,7 @@ void snapshot (LindraAudioProcessor& p, TestSignal& sig, int w, int h, const juc
         editor->settleForSnapshot (1);
     }
 
+    editor->previewGhostForSnapshot ({ 0.42f, 0.36f });   // show what a click would create
     writePng (editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f), file);
     std::printf ("  wrote %s\n", file.getFullPathName().toRawUTF8());
 }
@@ -324,9 +325,15 @@ int main (int argc, char** argv)
         LindraAudioProcessor p;
         p.prepareToPlay (fs, 800);
         setParam (p, "depth", 9.0f);
+        setParam (p, "b3_on", 1.0f);
         setParam (p, "b3_gain", 4.0f);    // listen harder around 3 kHz
         setParam (p, "b3_freq", 3200.0f);
+        setParam (p, "b1_on", 1.0f);
+        setParam (p, "b1_type", 1.0f);    // low shelf
+        setParam (p, "b1_freq", 150.0f);
         setParam (p, "b1_gain", -5.0f);   // leave the low end more alone
+        setParam (p, "lc_on", 1.0f);
+        setParam (p, "lc_freq", 45.0f);
         TestSignal sig (fs);
         snapshot (p, sig, 1080, 680, outDir.getChildFile ("editor_default.png"));
         snapshot (p, sig, 860, 560, outDir.getChildFile ("editor_small.png"));

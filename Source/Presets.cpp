@@ -154,9 +154,30 @@ void PresetManager::apply (const juce::ValueTree& values)
 
 void PresetManager::applyFactoryValues (const Factory& preset)
 {
+    // Bands and cuts are off until created, so a preset that sets one also switches it on.
+    auto values = preset.values;
+    auto has = [&values] (const juce::String& id)
+    {
+        return std::any_of (values.begin(), values.end(), [&id] (const auto& v) { return v.first == id; });
+    };
+
+    if ((has (params::lowCutFreq) || has (params::lowCutSlope)) && ! has (params::lowCutOn))
+        values.push_back ({ params::lowCutOn, 1.0f });
+
+    if ((has (params::highCutFreq) || has (params::highCutSlope)) && ! has (params::highCutOn))
+        values.push_back ({ params::highCutOn, 1.0f });
+
+    for (int band = 0; band < CurveSettings::numBands; ++band)
+        for (const char* suffix : { "freq", "gain", "q", "type" })
+            if (has (params::bandId (band, suffix)) && ! has (params::bandId (band, "on")))
+            {
+                values.push_back ({ params::bandId (band, "on"), 1.0f });
+                break;
+            }
+
     juce::ValueTree t (presetTag);
 
-    for (const auto& [pid, value] : preset.values)
+    for (const auto& [pid, value] : values)
         t.appendChild (juce::ValueTree (paramTag, { { idAttr, pid }, { valueAttr, value } }), nullptr);
 
     apply (t);

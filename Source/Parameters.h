@@ -6,7 +6,7 @@
 
 namespace lindra::params
 {
-inline constexpr const char* versionString = "1.3.0";
+inline constexpr const char* versionString = "1.4.0";
 
 // Main
 inline constexpr const char* depth       = "depth";
@@ -28,9 +28,11 @@ inline constexpr const char* phase       = "phase";
 inline constexpr const char* lowCutOn     = "lc_on";
 inline constexpr const char* lowCutFreq   = "lc_freq";
 inline constexpr const char* lowCutSlope  = "lc_slope";
+inline constexpr const char* lowCutQ      = "lc_q";
 inline constexpr const char* highCutOn    = "hc_on";
 inline constexpr const char* highCutFreq  = "hc_freq";
 inline constexpr const char* highCutSlope = "hc_slope";
+inline constexpr const char* highCutQ     = "hc_q";
 
 inline juce::String bandId (int band, const char* suffix)   { return "b" + juce::String (band + 1) + "_" + suffix; }
 
@@ -71,9 +73,11 @@ struct Pointers
     std::atomic<float>* lcOn = nullptr;
     std::atomic<float>* lcFreq = nullptr;
     std::atomic<float>* lcSlope = nullptr;
+    std::atomic<float>* lcQ = nullptr;
     std::atomic<float>* hcOn = nullptr;
     std::atomic<float>* hcFreq = nullptr;
     std::atomic<float>* hcSlope = nullptr;
+    std::atomic<float>* hcQ = nullptr;
     std::array<std::atomic<float>*, CurveSettings::numBands> bOn {}, bType {}, bFreq {}, bGain {}, bQ {};
 };
 
