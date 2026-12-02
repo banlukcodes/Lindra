@@ -1,0 +1,9 @@
+# Byggfiler (skapas av cmake och scripts/make-release.sh)
+build/
+Release/
+
+# Lyssningsexempel (stora WAV-filer, skapas av testerna)
+Ljudexempel/
+
+# macOS
+.DS_Store
