@@ -14,8 +14,8 @@ namespace
     constexpr float specTopDb = -6.0f, specBottomDb = -100.0f;
     constexpr float reductionRangeDb = 24.0f;
     constexpr float reductionHeight = 0.5f;       // share of the plot used by -24 dB
-    constexpr float sensRangeDb = 12.0f;
-    constexpr float sensCentre = 0.68f, sensHeight = 0.2f;
+    constexpr float sensRangeDb = 24.0f;
+    constexpr float sensCentre = 0.62f, sensHeight = 0.3f;   // +-24 dB spans 32 %..92 % of the height
     constexpr float nodeRadius = 8.5f;
 
     /** Each node has its own flavour: L/H neutral, the bands like a box of assorted lozenges. */
@@ -157,6 +157,13 @@ float SpectrumView::sensitivityForY (float y) const noexcept
     return ((sensCentre - (y - plot.getY()) / juce::jmax (1.0f, plot.getHeight())) / sensHeight) * sensRangeDb;
 }
 
+float SpectrumView::displayCurveDb (const CurveSettings& curve, float hz) noexcept
+{
+    const float cut = cutWeight (curve.lowCutOn, curve.lowCutFreq, curve.lowCutSlope, false, hz)
+                    * cutWeight (curve.highCutOn, curve.highCutFreq, curve.highCutSlope, true, hz);
+    return totalOffsetDb (curve, hz) + 20.0f * std::log10 (std::max (cut, 1.0e-4f));
+}
+
 float SpectrumView::reductionAt (float hz) const noexcept
 {
     if (numPoints < 2)
@@ -173,7 +180,8 @@ juce::Point<float> SpectrumView::nodePosition (int node) const
     const auto& n = nodes[(size_t) node];
     const float margin = nodeRadius + 4.0f;
     const float x = juce::jlimit (plot.getX() + margin, plot.getRight() - margin, xForFreq (juce::jlimit (minHz, maxHz, value (n.freq))));
-    const float y = isCut (node) ? ySensitivity (0.0f) : ySensitivity (value (n.gain));
+    // Bands sit at their own gain; L and H ride on the curve at their cutoff frequency.
+    const float y = isCut (node) ? ySensitivity (displayCurveDb (readCurve(), freqForX (x))) : ySensitivity (value (n.gain));
     return { x, y };
 }
 
@@ -303,7 +311,7 @@ void SpectrumView::paint (juce::Graphics& g)
 
             if (w < 0.995f)
             {
-                g.setColour (Palette::background.withAlpha ((1.0f - w) * 0.8f));
+                g.setColour (juce::Colour (0xffe4e8ee).withAlpha ((1.0f - w) * 0.75f));
                 g.fillRect (x, plot.getY(), 3.0f, plot.getHeight());
             }
         }
@@ -350,11 +358,12 @@ void SpectrumView::drawGrid (juce::Graphics& g)
                     juce::Justification::centredRight, false);
     }
 
-    // Sensitivity zero line
+    // Sensitivity zero line and scale
     const float y0 = ySensitivity (0.0f);
     g.setColour (Palette::curve.withAlpha (0.18f));
     const float dash[] = { 4.0f, 4.0f };
     g.drawDashedLine (juce::Line<float> (plot.getX(), y0, plot.getRight(), y0), dash, 2, 1.0f);
+
 }
 
 void SpectrumView::drawAnalyzer (juce::Graphics& g)
@@ -463,6 +472,17 @@ void SpectrumView::drawReduction (juce::Graphics& g)
 
 void SpectrumView::drawSensitivity (juce::Graphics& g, const CurveSettings& curve)
 {
+    // Scale for the bands (+-24 dB), on top of the analyser so it stays readable
+    g.setFont (makeFont (10.5f, true));
+
+    for (float db : { 24.0f, 12.0f, 0.0f, -12.0f, -24.0f })
+    {
+        const float y = ySensitivity (db);
+        g.setColour (Palette::curve.withAlpha (0.5f));
+        g.drawText ((db > 0.0f ? "+" : "") + juce::String ((int) db), juce::Rectangle<float> (plot.getX() + 8.0f, y - 7.0f, 30.0f, 14.0f),
+                    juce::Justification::centredLeft, false);
+    }
+
     juce::Path line, area;
     const float y0 = ySensitivity (0.0f);
     bool any = false;
@@ -470,8 +490,8 @@ void SpectrumView::drawSensitivity (juce::Graphics& g, const CurveSettings& curv
 
     for (float x = plot.getX(); x <= plot.getRight() + 0.5f; x += 2.0f)
     {
-        const float db = totalOffsetDb (curve, freqForX (x));
-        const float y = ySensitivity (db);
+        const float db = displayCurveDb (curve, freqForX (x));
+        const float y = juce::jmin (ySensitivity (db), plot.getBottom() + 4.0f);
         any = any || std::abs (db) > 0.05f;
 
         if (std::exchange (first, false))

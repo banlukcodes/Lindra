@@ -33,6 +33,9 @@ namespace Palette
 juce::Font makeFont (float height, bool bold = false);
 juce::Font makeFont (float height, const char* style);   // "Medium", "Demi Bold", "Bold", "Heavy"
 
+/** The "Lindra" wordmark in the header. */
+juce::Font wordmarkFont (float height);
+
 /** Glossy candy fill: lighter at the top, deeper at the bottom. */
 juce::ColourGradient candyGradient (juce::Colour flavour, juce::Rectangle<float> area);
 

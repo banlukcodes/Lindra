@@ -12,6 +12,11 @@ juce::Font makeFont (float height, const char* style)
     return juce::Font (juce::FontOptions ("Avenir Next", juce::String (style), height));
 }
 
+juce::Font wordmarkFont (float height)
+{
+    return juce::Font (juce::FontOptions ("Arial Rounded MT Bold", "Regular", height));
+}
+
 juce::ColourGradient candyGradient (juce::Colour c, juce::Rectangle<float> r)
 {
     juce::ColourGradient g (c.brighter (0.3f), r.getX(), r.getY(), c.darker (0.1f), r.getX(), r.getBottom(), false);

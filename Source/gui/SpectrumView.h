@@ -60,6 +60,7 @@ private:
     float ySensitivity (float db) const noexcept;
     float sensitivityForY (float y) const noexcept;
     float reductionAt (float hz) const noexcept;
+    static float displayCurveDb (const CurveSettings& curve, float hz) noexcept;
 
     juce::Point<float> nodePosition (int node) const;
     int nodeAt (juce::Point<float> p) const;

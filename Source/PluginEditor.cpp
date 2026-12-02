@@ -183,19 +183,15 @@ void LindraAudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (Palette::background);
 
-    // Header: a clean white bar with the logo mark and the name
+    // Header: a clean white bar with the name
     g.setColour (Palette::panel);
     g.fillRect (headerArea);
     g.setColour (Palette::outline);
     g.drawHorizontalLine (headerArea.getBottom() - 1, 0.0f, (float) getWidth());
 
-    const auto word = headerArea.reduced (18, 0).removeFromLeft (220);
-    constexpr float markSize = 24.0f;
-    drawLozenge (g, juce::Rectangle<float> (markSize, markSize).withCentre ({ (float) word.getX() + markSize * 0.5f, (float) word.getCentreY() }),
-                 Palette::honey, false);
     g.setColour (Palette::text);
-    g.setFont (makeFont (28.0f, "Heavy").withExtraKerningFactor (-0.01f));
-    g.drawText ("Lindra", word.withTrimmedLeft ((int) markSize + 10).translated (0, 1), juce::Justification::centredLeft, false);
+    g.setFont (wordmarkFont (31.0f));
+    g.drawText ("Lindra", headerArea.reduced (20, 0).removeFromLeft (220).translated (0, 1), juce::Justification::centredLeft, false);
 
     // Control panel: a white card with a soft shadow
     juce::Path card;

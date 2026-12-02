@@ -48,7 +48,7 @@
 <main>
 <header>
   <p class="wordmark">LINDRA</p>
-  <p class="sub">VERSION 1.1</p>
+  <p class="sub">VERSION 1.2</p>
   <p class="lead">Lindra hittar resonanser som skaver, ringer eller låter burkigt i samma ögonblick som de uppstår,
   och dämpar dem bara där och då. Resten av ljudet lämnas i fred.</p>
   <nav>
@@ -130,14 +130,14 @@ och bara så länge det sticker ut. Du kan se det som en dynamisk EQ med hundrat
   <li><span class="teal"><strong>Turkos kurva</strong></span>: känslighetskurvan. Den visar var Lindra ska arbeta <em>mer</em> (kurvan uppåt) eller <em>mindre</em> (nedåt).
       Den ändrar inte ljudet direkt. Den styr bara var Lindra lyssnar.</li>
   <li><strong>Punkterna</strong>: <span class="teal">L</span> = nedre gräns, <span class="teal">1–4</span> = band, <span class="teal">H</span> = övre gräns.
-      Det mörka området utanför L och H lämnas obehandlat.</li>
+      Utanför L och H faller kurvan av, precis som ett låg- och högpassfilter, och det gråtonade området lämnas obehandlat.</li>
   <li>Håll muspekaren över vyn för att se <strong>frekvens, tonnamn och dämpning</strong>, till exempel <code>2.49 kHz  D#7 +12c  -3.4 dB</code>.
       Då ser du direkt vilken ton som ringer.</li>
 </ul>
 <div class="card">
   <strong>Med musen</strong>
   <table>
-    <tr><td>Dra en punkt</td><td>Flyttar frekvens och känslighet (±12 dB).</td></tr>
+    <tr><td>Dra en punkt</td><td>Flyttar frekvens och känslighet (±24 dB).</td></tr>
     <tr><td>Scrolla på en punkt</td><td>Band: ändrar bredden (Q). L/H: ändrar branthet (6, 12, 24 eller 48 dB/oktav).</td></tr>
     <tr><td>Dubbelklick</td><td>Band: nollställer känsligheten. L/H: slår av eller på.</td></tr>
     <tr><td>Högerklick</td><td>Meny med typ (Bell, Low Shelf, High Shelf), av/på och nollställning.</td></tr>
@@ -209,7 +209,7 @@ Logic, GarageBand, Reaper, Ableton Live, Cubase, Studio One med flera hittar den
 <em>Plug-in Manager</em> (Plugin-hanteraren) i Logics inställningar, markerar Lindra och väljer <em>Reset &amp; Rescan Selection</em>.</p>
 <h3>På andra Mac-datorer (till exempel i KMH:s studior)</h3>
 <ol class="steps">
-  <li>Packa upp <code>Lindra-1.1.0-macOS.zip</code>.</li>
+  <li>Packa upp <code>Lindra-1.2.0-macOS.zip</code>.</li>
   <li>Högerklicka på <code>Installera Lindra.command</code> och välj <em>Öppna</em>. Skriptet kopierar AU och VST3 till din användares pluginmapp.</li>
   <li>Starta om din DAW.</li>
 </ol>
@@ -277,7 +277,7 @@ Därefter signeras filen med PACE:s verktyg <em>wraptool</em> och läggs i <code
 <p>Lindra är byggd med JUCE 9, som används under licensen AGPLv3. Delar du pluginet vidare ska källkoden följa med under samma licens.
 Projektmappen innehåller allt som behövs. "soothe" är ett varumärke som tillhör oeksound, och Lindra har ingen koppling till dem.</p>
 
-<footer>Lindra 1.1 · skapad för studenter och lärare vid Kungliga Musikhögskolan · 2026</footer>
+<footer>Lindra 1.2 · skapad för studenter och lärare vid Kungliga Musikhögskolan · 2026</footer>
 </main>
 </body>
 </html>
