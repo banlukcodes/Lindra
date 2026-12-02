@@ -35,11 +35,11 @@ void Knob::paint (juce::Graphics& g)
 {
     auto r = getLocalBounds();
     g.setColour (Palette::textDim);
-    g.setFont (makeFont (11.0f, true).withExtraKerningFactor (0.12f));
+    g.setFont (makeFont (11.5f, true).withExtraKerningFactor (0.1f));
     g.drawText (caption, r.removeFromTop (18), juce::Justification::centred, false);
 
-    g.setColour (slider.isMouseOverOrDragging() ? Palette::text : Palette::text.withAlpha (0.85f));
-    g.setFont (makeFont (13.0f));
+    g.setColour (slider.isMouseOverOrDragging() ? Palette::text : Palette::text.withAlpha (0.88f));
+    g.setFont (makeFont (14.0f, true));
     g.drawText (param.getCurrentValueAsText(), r.removeFromBottom (18), juce::Justification::centred, false);
 }
 
@@ -53,9 +53,12 @@ SegmentedChoice::SegmentedChoice (juce::RangedAudioParameter& p, juce::StringArr
 
 void SegmentedChoice::paint (juce::Graphics& g)
 {
-    const auto r = getLocalBounds().toFloat().reduced (0.5f);
-    g.setColour (Palette::panelRaised);
-    g.fillRoundedRectangle (r, 5.0f);
+    const auto r = getLocalBounds().toFloat().reduced (1.0f);
+    const float corner = r.getHeight() * 0.5f;
+    g.setColour (Palette::panel);
+    g.fillRoundedRectangle (r, corner);
+    g.setColour (Palette::outline);
+    g.drawRoundedRectangle (r, corner, 1.0f);
 
     const float w = r.getWidth() / (float) juce::jmax (1, labels.size());
 
@@ -65,19 +68,17 @@ void SegmentedChoice::paint (juce::Graphics& g)
 
         if (i == selected)
         {
-            g.setColour (accent.withAlpha (0.2f));
-            g.fillRoundedRectangle (seg.reduced (2.0f), 4.0f);
-            g.setColour (accent.withAlpha (0.8f));
-            g.drawRoundedRectangle (seg.reduced (2.0f), 4.0f, 1.0f);
+            const auto pill = seg.reduced (2.0f);
+            const float pc = pill.getHeight() * 0.5f;
+            g.setGradientFill (candyGradient (accent, pill));
+            g.fillRoundedRectangle (pill, pc);
+            drawGloss (g, pill, pc, 0.35f);
         }
 
-        g.setColour (i == selected ? accent.brighter (0.4f) : Palette::textDim);
-        g.setFont (makeFont (11.5f, true).withExtraKerningFactor (0.06f));
+        g.setColour (i == selected ? juce::Colours::white : Palette::textDim);
+        g.setFont (makeFont (12.0f, true).withExtraKerningFactor (0.05f));
         g.drawText (labels[i], seg, juce::Justification::centred, false);
     }
-
-    g.setColour (Palette::outline);
-    g.drawRoundedRectangle (r, 5.0f, 1.0f);
 }
 
 void SegmentedChoice::mouseDown (const juce::MouseEvent& e)
@@ -93,16 +94,17 @@ IconButton::IconButton (const juce::String& name, Icon i) : juce::Button (name),
 
 void IconButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
 {
-    const auto r = getLocalBounds().toFloat().reduced (0.5f);
-    g.setColour (down ? Palette::panelRaised.brighter (0.15f) : (highlighted ? Palette::panelRaised.brighter (0.07f) : Palette::panelRaised));
-    g.fillRoundedRectangle (r, 5.0f);
-    g.setColour (highlighted ? Palette::outline.brighter (0.3f) : Palette::outline);
-    g.drawRoundedRectangle (r, 5.0f, 1.0f);
+    const auto r = getLocalBounds().toFloat().reduced (1.0f);
+    const float corner = r.getHeight() * 0.5f;
+    g.setColour (down ? juce::Colour (0xffeceef2) : (highlighted ? juce::Colour (0xfff7f8fa) : Palette::panel));
+    g.fillRoundedRectangle (r, corner);
+    g.setColour (highlighted ? Palette::outline.darker (0.1f) : Palette::outline);
+    g.drawRoundedRectangle (r, corner, 1.0f);
 
     const auto c = r.getCentre();
     const float s = juce::jmin (r.getWidth(), r.getHeight()) * 0.22f;
     g.setColour (isEnabled() ? (highlighted ? Palette::text : Palette::textDim) : Palette::textFaint);
-    const juce::PathStrokeType stroke (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded);
+    const juce::PathStrokeType stroke (1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded);
     juce::Path p;
 
     switch (icon)

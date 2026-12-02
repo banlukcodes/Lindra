@@ -16,7 +16,20 @@ namespace
     constexpr float reductionHeight = 0.5f;       // share of the plot used by -24 dB
     constexpr float sensRangeDb = 12.0f;
     constexpr float sensCentre = 0.68f, sensHeight = 0.2f;
-    constexpr float nodeRadius = 7.5f;
+    constexpr float nodeRadius = 8.5f;
+
+    /** Each node has its own flavour: L/H neutral, the bands like a box of assorted lozenges. */
+    juce::Colour nodeFlavour (int node)
+    {
+        switch (node)
+        {
+            case 1:  return Palette::strawberry;
+            case 2:  return Palette::citrus;
+            case 3:  return Palette::honey;
+            case 4:  return Palette::mint;
+            default: return Palette::curve;
+        }
+    }
 
     /** Light smoothing across frequency for the display only (calm, no jitter). */
     void smoothAcross (std::array<float, AnalyzerFrame::maxPoints>& a, int n)
@@ -55,6 +68,7 @@ SpectrumView::SpectrumView (LindraAudioProcessor& p) : processor (p)
         nodes[(size_t) b + 1] = { get (params::bandId (b, "on")), get (params::bandId (b, "freq")), get (params::bandId (b, "gain")),
                                   get (params::bandId (b, "q")), get (params::bandId (b, "type")), nullptr };
 
+    setOpaque (true);
     shownIn.fill (-160.0f);
     shownOut.fill (-160.0f);
     targetIn.fill (-160.0f);
@@ -260,20 +274,27 @@ void SpectrumView::resized()
 void SpectrumView::paint (juce::Graphics& g)
 {
     const auto curve = readCurve();
+    constexpr float corner = 14.0f;
 
-    g.setGradientFill (juce::ColourGradient (juce::Colour (0xff12151a), 0.0f, plot.getY(),
-                                             juce::Colour (0xff0c0e11), 0.0f, plot.getBottom(), false));
-    g.fillRoundedRectangle (plot, 8.0f);
+    g.fillAll (Palette::background);   // opaque: the corners show the page colour
+    g.setGradientFill (juce::ColourGradient (juce::Colours::white, 0.0f, plot.getY(),
+                                             juce::Colour (0xfff8f9fb), 0.0f, plot.getBottom(), false));
+    g.fillRoundedRectangle (plot, corner);
 
     {
         juce::Graphics::ScopedSaveState save (g);
         juce::Path clip;
-        clip.addRoundedRectangle (plot, 8.0f);
+        clip.addRoundedRectangle (plot, corner);
         g.reduceClipRegion (clip);
 
         drawGrid (g);
 
-        // Dim the frequencies outside the processing range (low / high cut).
+        if (processor.analyzerEnabled.load())
+            drawAnalyzer (g);
+
+        drawReduction (g);
+
+        // Wash out the frequencies outside the processing range (low / high cut).
         for (float x = plot.getX(); x < plot.getRight(); x += 3.0f)
         {
             const float f = freqForX (x + 1.5f);
@@ -282,22 +303,18 @@ void SpectrumView::paint (juce::Graphics& g)
 
             if (w < 0.995f)
             {
-                g.setColour (juce::Colours::black.withAlpha ((1.0f - w) * 0.42f));
+                g.setColour (Palette::background.withAlpha ((1.0f - w) * 0.8f));
                 g.fillRect (x, plot.getY(), 3.0f, plot.getHeight());
             }
         }
 
-        if (processor.analyzerEnabled.load())
-            drawAnalyzer (g);
-
-        drawReduction (g);
         drawSensitivity (g, curve);
         drawNodes (g);
         drawReadouts (g);
     }
 
     g.setColour (Palette::outline);
-    g.drawRoundedRectangle (plot, 8.0f, 1.0f);
+    g.drawRoundedRectangle (plot.reduced (0.5f), corner, 1.0f);
 }
 
 void SpectrumView::drawGrid (juce::Graphics& g)
@@ -308,17 +325,17 @@ void SpectrumView::drawGrid (juce::Graphics& g)
     for (float f : freqs)
     {
         const bool major = (f == 100.0f || f == 1000.0f || f == 10000.0f);
-        g.setColour (juce::Colours::white.withAlpha (major ? 0.075f : 0.035f));
+        g.setColour (juce::Colour (major ? 0xffe2e6ec : 0xfff0f2f5));
         g.drawVerticalLine (juce::roundToInt (xForFreq (f)), plot.getY(), plot.getBottom());
     }
 
-    g.setFont (makeFont (10.5f));
+    g.setFont (makeFont (11.0f, true));
 
     for (float f : { 50.0f, 100.0f, 200.0f, 500.0f, 1000.0f, 2000.0f, 5000.0f, 10000.0f })
     {
         const auto label = f >= 1000.0f ? juce::String ((int) (f / 1000.0f)) + "k" : juce::String ((int) f);
         g.setColour (Palette::textFaint);
-        g.drawText (label, juce::Rectangle<float> (xForFreq (f) + 3.0f, plot.getBottom() - 16.0f, 40.0f, 14.0f),
+        g.drawText (label, juce::Rectangle<float> (xForFreq (f) + 4.0f, plot.getBottom() - 18.0f, 40.0f, 14.0f),
                     juce::Justification::centredLeft, false);
     }
 
@@ -326,16 +343,16 @@ void SpectrumView::drawGrid (juce::Graphics& g)
     for (float db : { 6.0f, 12.0f, 18.0f, 24.0f })
     {
         const float y = yReduction (db);
-        g.setColour (Palette::coral.withAlpha (0.07f));
+        g.setColour (Palette::honey.withAlpha (0.12f));
         g.drawHorizontalLine (juce::roundToInt (y), plot.getX(), plot.getRight());
-        g.setColour (Palette::coral.withAlpha (0.45f));
-        g.drawText ("-" + juce::String ((int) db), juce::Rectangle<float> (plot.getRight() - 34.0f, y - 7.0f, 30.0f, 14.0f),
+        g.setColour (Palette::orange.withAlpha (0.65f));
+        g.drawText ("-" + juce::String ((int) db), juce::Rectangle<float> (plot.getRight() - 36.0f, y - 7.0f, 30.0f, 14.0f),
                     juce::Justification::centredRight, false);
     }
 
     // Sensitivity zero line
     const float y0 = ySensitivity (0.0f);
-    g.setColour (Palette::teal.withAlpha (0.16f));
+    g.setColour (Palette::curve.withAlpha (0.18f));
     const float dash[] = { 4.0f, 4.0f };
     g.drawDashedLine (juce::Line<float> (plot.getX(), y0, plot.getRight(), y0), dash, 2, 1.0f);
 }
@@ -345,7 +362,7 @@ void SpectrumView::drawAnalyzer (juce::Graphics& g)
     if (numPoints < 2)
         return;
 
-    juce::Path fill, outLine;
+    juce::Path fill, inLine, outLine;
     bool started = false;
     float lastX = plot.getX();
 
@@ -365,12 +382,14 @@ void SpectrumView::drawAnalyzer (juce::Graphics& g)
         {
             fill.startNewSubPath (x, plot.getBottom());
             fill.lineTo (x, yIn);
+            inLine.startNewSubPath (x, yIn);
             outLine.startNewSubPath (x, yOut);
             started = true;
         }
         else
         {
             fill.lineTo (x, yIn);
+            inLine.lineTo (x, yIn);
             outLine.lineTo (x, yOut);
         }
 
@@ -383,11 +402,13 @@ void SpectrumView::drawAnalyzer (juce::Graphics& g)
     fill.lineTo (lastX, plot.getBottom());
     fill.closeSubPath();
 
-    g.setGradientFill (juce::ColourGradient (Palette::spectrumIn.withAlpha (0.6f), 0.0f, plot.getY() + plot.getHeight() * 0.2f,
-                                             Palette::spectrumIn.withAlpha (0.12f), 0.0f, plot.getBottom(), false));
+    g.setGradientFill (juce::ColourGradient (Palette::spectrumIn.withAlpha (0.8f), 0.0f, plot.getY() + plot.getHeight() * 0.25f,
+                                             Palette::spectrumIn.withAlpha (0.2f), 0.0f, plot.getBottom(), false));
     g.fillPath (fill);
-    g.setColour (Palette::spectrumOut.withAlpha (0.45f));
-    g.strokePath (outLine, juce::PathStrokeType (1.1f));
+    g.setColour (Palette::spectrumIn.darker (0.15f));
+    g.strokePath (inLine, juce::PathStrokeType (1.0f));
+    g.setColour (Palette::spectrumOut.withAlpha (0.8f));
+    g.strokePath (outLine, juce::PathStrokeType (1.3f));
 }
 
 void SpectrumView::drawReduction (juce::Graphics& g)
@@ -431,11 +452,13 @@ void SpectrumView::drawReduction (juce::Graphics& g)
     area.lineTo (lastX, plot.getY());
     area.closeSubPath();
 
-    g.setGradientFill (juce::ColourGradient (Palette::coral.withAlpha (0.5f), 0.0f, plot.getY(),
-                                             Palette::coral.withAlpha (0.16f), 0.0f, yReduction (12.0f), false));
+    // Honey-and-lemon gradient, like a glossy sweet
+    juce::ColourGradient fillGradient (juce::Colour (0xffffc83d).withAlpha (0.95f), 0.0f, plot.getY(),
+                                       Palette::orange.withAlpha (0.6f), 0.0f, yReduction (12.0f), false);
+    g.setGradientFill (fillGradient);
     g.fillPath (area);
-    g.setColour (Palette::coral.withAlpha (0.95f));
-    g.strokePath (line, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour (Palette::orange);
+    g.strokePath (line, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 
 void SpectrumView::drawSensitivity (juce::Graphics& g, const CurveSettings& curve)
@@ -443,7 +466,6 @@ void SpectrumView::drawSensitivity (juce::Graphics& g, const CurveSettings& curv
     juce::Path line, area;
     const float y0 = ySensitivity (0.0f);
     bool any = false;
-
     bool first = true;
 
     for (float x = plot.getX(); x <= plot.getRight() + 0.5f; x += 2.0f)
@@ -470,12 +492,12 @@ void SpectrumView::drawSensitivity (juce::Graphics& g, const CurveSettings& curv
 
     if (any)
     {
-        g.setColour (Palette::teal.withAlpha (0.08f));
+        g.setColour (Palette::curve.withAlpha (0.05f));
         g.fillPath (area);
     }
 
-    g.setColour (Palette::teal.withAlpha (any ? 0.9f : 0.35f));
-    g.strokePath (line, juce::PathStrokeType (1.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour (Palette::curve.withAlpha (any ? 0.85f : 0.3f));
+    g.strokePath (line, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 
 void SpectrumView::drawNodes (juce::Graphics& g)
@@ -488,46 +510,69 @@ void SpectrumView::drawNodes (juce::Graphics& g)
         const auto c = nodePosition (i);
         const float r = nodeRadius + (active ? 1.5f : 0.0f);
         const auto box = juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (c);
-        const auto colour = Palette::teal;
+        const auto flavour = nodeFlavour (i);
 
         if (active)
         {
-            g.setColour (colour.withAlpha (0.18f));
-            g.fillEllipse (box.expanded (5.0f));
+            g.setColour (flavour.withAlpha (0.16f));
+            g.fillEllipse (box.expanded (6.0f));
         }
 
-        g.setColour (on ? colour.withAlpha (active ? 1.0f : 0.88f) : Palette::panel);
+        if (isCut (i))
+        {
+            const float corner = 5.0f;
 
-        if (isCut (i)) g.fillRoundedRectangle (box, 3.0f);
-        else           g.fillEllipse (box);
+            if (on)
+            {
+                g.setGradientFill (candyGradient (flavour, box));
+                g.fillRoundedRectangle (box, corner);
+                drawGloss (g, box, corner, 0.25f);
+            }
+            else
+            {
+                g.setColour (Palette::panel);
+                g.fillRoundedRectangle (box, corner);
+                g.setColour (Palette::textFaint);
+                g.drawRoundedRectangle (box, corner, 1.2f);
+            }
+        }
+        else if (on)
+        {
+            drawLozenge (g, box, flavour, true);
+        }
+        else
+        {
+            g.setColour (Palette::panel);
+            g.fillEllipse (box);
+            g.setColour (Palette::textFaint);
+            g.drawEllipse (box, 1.2f);
+        }
 
-        g.setColour (on ? colour.brighter (0.3f) : colour.withAlpha (0.6f));
-
-        if (isCut (i)) g.drawRoundedRectangle (box, 3.0f, 1.2f);
-        else           g.drawEllipse (box, 1.2f);
-
-        g.setColour (on ? Palette::background : colour.withAlpha (0.8f));
-        g.setFont (makeFont (10.5f, true));
+        g.setColour (on ? juce::Colours::white : Palette::textFaint);
+        g.setFont (makeFont (12.0f, "Bold"));
         const auto label = i == 0 ? juce::String ("L") : (i == numNodes - 1 ? juce::String ("H") : juce::String (i));
-        g.drawText (label, box, juce::Justification::centred, false);
+        g.drawText (label, box.translated (0.0f, 0.5f), juce::Justification::centred, false);
     }
 }
 
 void SpectrumView::drawLabelBox (juce::Graphics& g, juce::Point<float> anchor, const juce::String& text, juce::Colour colour)
 {
-    const auto font = makeFont (12.0f);
-    const float w = juce::GlyphArrangement::getStringWidth (font, text) + 16.0f;
-    const float h = 22.0f;
-    auto box = juce::Rectangle<float> (anchor.x - w * 0.5f, anchor.y - h - 14.0f, w, h);
+    const auto font = makeFont (12.5f, true);
+    const float w = juce::GlyphArrangement::getStringWidth (font, text) + 22.0f;
+    const float h = 26.0f;
+    auto box = juce::Rectangle<float> (anchor.x - w * 0.5f, anchor.y - h - 16.0f, w, h);
 
     if (box.getY() < plot.getY() + 4.0f)
-        box.setY (anchor.y + 14.0f);
+        box.setY (anchor.y + 16.0f);
 
-    box = box.constrainedWithin (plot.reduced (4.0f));
-    g.setColour (Palette::panelRaised.withAlpha (0.94f));
-    g.fillRoundedRectangle (box, 5.0f);
+    box = box.constrainedWithin (plot.reduced (6.0f));
+    juce::Path shape;
+    shape.addRoundedRectangle (box, h * 0.5f);
+    juce::DropShadow (juce::Colours::black.withAlpha (0.12f), 8, { 0, 2 }).drawForPath (g, shape);
+    g.setColour (Palette::panel);
+    g.fillPath (shape);
     g.setColour (colour.withAlpha (0.6f));
-    g.drawRoundedRectangle (box, 5.0f, 1.0f);
+    g.strokePath (shape, juce::PathStrokeType (1.2f));
     g.setColour (Palette::text);
     g.setFont (font);
     g.drawText (text, box, juce::Justification::centred, false);
@@ -536,23 +581,23 @@ void SpectrumView::drawLabelBox (juce::Graphics& g, juce::Point<float> anchor, c
 void SpectrumView::drawReadouts (juce::Graphics& g)
 {
     // Strongest current reduction, top left
-    g.setFont (makeFont (11.0f, true).withExtraKerningFactor (0.08f));
-    g.setColour (Palette::coral.withAlpha (shownMax > 0.05f ? 0.9f : 0.4f));
-    g.drawText ("MAX  -" + juce::String (shownMax, 1) + " dB", juce::Rectangle<float> (plot.getX() + 12.0f, plot.getY() + 8.0f, 140.0f, 16.0f),
+    g.setFont (makeFont (12.5f, "Bold").withExtraKerningFactor (0.06f));
+    g.setColour (Palette::orange.withAlpha (shownMax > 0.05f ? 1.0f : 0.45f));
+    g.drawText ("MAX  -" + juce::String (shownMax, 1) + " dB", juce::Rectangle<float> (plot.getX() + 14.0f, plot.getY() + 10.0f, 160.0f, 18.0f),
                 juce::Justification::centredLeft, false);
 
     const int shownNode = dragNode >= 0 ? dragNode : hoverNode;
 
     if (shownNode >= 0)
     {
-        drawLabelBox (g, nodePosition (shownNode), nodeDescription (shownNode), Palette::teal);
+        drawLabelBox (g, nodePosition (shownNode), nodeDescription (shownNode), nodeFlavour (shownNode));
         return;
     }
 
     if (mouseInside && plot.contains (mousePos))
     {
         const float f = freqForX (mousePos.x);
-        g.setColour (juce::Colours::white.withAlpha (0.1f));
+        g.setColour (Palette::curve.withAlpha (0.12f));
         g.drawVerticalLine (juce::roundToInt (mousePos.x), plot.getY(), plot.getBottom());
 
         auto text = params::formatHz (f) + "   " + params::noteName (f);
@@ -561,7 +606,7 @@ void SpectrumView::drawReadouts (juce::Graphics& g)
         if (red > 0.05f)
             text << "   -" << juce::String (red, 1) << " dB";
 
-        drawLabelBox (g, { mousePos.x, plot.getY() + 46.0f }, text, Palette::textDim);
+        drawLabelBox (g, { mousePos.x, plot.getY() + 48.0f }, text, Palette::textFaint);
     }
 }
 

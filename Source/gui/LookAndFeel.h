@@ -4,24 +4,43 @@
 
 namespace lindra::ui
 {
+/** Bright "lozenge" theme: clean white surfaces, glossy candy-coloured controls. */
 namespace Palette
 {
-    inline const juce::Colour background  { 0xff0d0f12 };
-    inline const juce::Colour panel       { 0xff14171c };
-    inline const juce::Colour panelRaised { 0xff1b1f25 };
-    inline const juce::Colour outline     { 0xff2a3039 };
-    inline const juce::Colour text        { 0xffe7e9ec };
-    inline const juce::Colour textDim     { 0xff8f97a4 };
-    inline const juce::Colour textFaint   { 0xff5a626f };
-    inline const juce::Colour coral       { 0xffff8a5b };   // reduction
-    inline const juce::Colour amber       { 0xffffc46c };
-    inline const juce::Colour teal        { 0xff5fd3c4 };   // sensitivity / bands
-    inline const juce::Colour blue        { 0xff82a9ff };   // time controls
-    inline const juce::Colour spectrumIn  { 0xff566275 };
-    inline const juce::Colour spectrumOut { 0xffc3ccd8 };
+    // Surfaces
+    inline const juce::Colour background  { 0xfff2f3f6 };
+    inline const juce::Colour panel       { 0xffffffff };
+    inline const juce::Colour panelRaised { 0xfff7f8fa };
+    inline const juce::Colour outline     { 0xffdde1e7 };
+    inline const juce::Colour text        { 0xff1e2228 };
+    inline const juce::Colour textDim     { 0xff6b7380 };
+    inline const juce::Colour textFaint   { 0xffa6adb8 };
+
+    // Flavours
+    inline const juce::Colour honey       { 0xffff9a14 };   // honey & lemon: resonance, reduction
+    inline const juce::Colour orange      { 0xffff6f12 };
+    inline const juce::Colour strawberry  { 0xffef3d7a };   // output
+    inline const juce::Colour mint        { 0xff12a7e2 };   // dynamics
+    inline const juce::Colour citrus      { 0xff74bf31 };   // setup
+    inline const juce::Colour ginger      { 0xffe23c2c };   // bypass, warnings
+
+    // Display roles
+    inline const juce::Colour curve       { 0xff2e333b };   // sensitivity curve
+    inline const juce::Colour spectrumIn  { 0xffc6cfdb };
+    inline const juce::Colour spectrumOut { 0xff7b8594 };
 }
 
 juce::Font makeFont (float height, bool bold = false);
+juce::Font makeFont (float height, const char* style);   // "Medium", "Demi Bold", "Bold", "Heavy"
+
+/** Glossy candy fill: lighter at the top, deeper at the bottom. */
+juce::ColourGradient candyGradient (juce::Colour flavour, juce::Rectangle<float> area);
+
+/** Soft white highlight across the upper part of a (rounded) shape. */
+void drawGloss (juce::Graphics&, juce::Rectangle<float> area, float cornerSize, float strength = 0.4f);
+
+/** A glossy round lozenge, used for knobs, nodes and the logo mark. */
+void drawLozenge (juce::Graphics&, juce::Rectangle<float> area, juce::Colour flavour, bool withShadow);
 
 class LindraLookAndFeel : public juce::LookAndFeel_V4
 {

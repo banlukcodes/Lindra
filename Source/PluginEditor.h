@@ -53,6 +53,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> stereoAttachment, resolutionAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> sidechainAttachment, deltaAttachment, bypassAttachment;
 
+    static constexpr int sectionBandHeight = 24;
     juce::Rectangle<int> headerArea, panelArea;
     std::array<juce::Rectangle<int>, 4> sections;
     std::array<juce::Rectangle<int>, 5> setupLabels;

@@ -9,15 +9,15 @@ LindraAudioProcessorEditor::LindraAudioProcessorEditor (LindraAudioProcessor& p)
     : AudioProcessorEditor (&p),
       proc (p),
       spectrum (p),
-      depth (p.apvts, params::depth, "DEPTH", Palette::coral),
-      sharpness (p.apvts, params::sharpness, "SHARPNESS", Palette::coral),
-      selectivity (p.apvts, params::selectivity, "SELECTIVITY", Palette::coral),
-      attack (p.apvts, params::attack, "ATTACK", Palette::blue),
-      release (p.apvts, params::release, "RELEASE", Palette::blue),
-      mix (p.apvts, params::mix, "MIX", Palette::teal),
-      trim (p.apvts, params::trim, "TRIM", Palette::teal, true),
-      mode (*p.apvts.getParameter (params::mode), { "SOFT", "HARD" }, Palette::coral),
-      phaseSwitch (*p.apvts.getParameter (params::phase), { "MINIMUM", "LINEAR" }, Palette::blue)
+      depth (p.apvts, params::depth, "DEPTH", Palette::honey),
+      sharpness (p.apvts, params::sharpness, "SHARPNESS", Palette::honey),
+      selectivity (p.apvts, params::selectivity, "SELECTIVITY", Palette::honey),
+      attack (p.apvts, params::attack, "ATTACK", Palette::mint),
+      release (p.apvts, params::release, "RELEASE", Palette::mint),
+      mix (p.apvts, params::mix, "MIX", Palette::strawberry),
+      trim (p.apvts, params::trim, "TRIM", Palette::strawberry, true),
+      mode (*p.apvts.getParameter (params::mode), { "SOFT", "HARD" }, Palette::honey),
+      phaseSwitch (*p.apvts.getParameter (params::phase), { "MINIMUM", "LINEAR" }, Palette::mint)
 {
     setLookAndFeel (&lnf);
 
@@ -68,9 +68,10 @@ LindraAudioProcessorEditor::LindraAudioProcessorEditor (LindraAudioProcessor& p)
     for (auto* b : { &sidechainButton, &deltaButton, &bypassButton })
         b->setClickingTogglesState (true);
 
-    sidechainButton.setColour (juce::TextButton::buttonOnColourId, Palette::blue);
-    deltaButton.setColour (juce::TextButton::buttonOnColourId, Palette::amber);
-    bypassButton.setColour (juce::TextButton::buttonOnColourId, Palette::coral);
+    sidechainButton.setColour (juce::TextButton::buttonOnColourId, Palette::mint);
+    deltaButton.setColour (juce::TextButton::buttonOnColourId, Palette::strawberry);
+    bypassButton.setColour (juce::TextButton::buttonOnColourId, Palette::ginger);
+    presetButton.setColour (juce::TextButton::textColourOffId, Palette::text);
     sidechainAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (p.apvts, params::sidechain, sidechainButton);
     deltaAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (p.apvts, params::delta, deltaButton);
     bypassAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (p.apvts, params::bypass, bypassButton);
@@ -83,8 +84,8 @@ LindraAudioProcessorEditor::LindraAudioProcessorEditor (LindraAudioProcessor& p)
 
     abA.setClickingTogglesState (false);
     abB.setClickingTogglesState (false);
-    abA.setColour (juce::TextButton::buttonOnColourId, Palette::teal);
-    abB.setColour (juce::TextButton::buttonOnColourId, Palette::teal);
+    abA.setColour (juce::TextButton::buttonOnColourId, Palette::honey);
+    abB.setColour (juce::TextButton::buttonOnColourId, Palette::honey);
     abA.onClick = [this] { proc.presets.selectSlot (0); updateHeader(); };
     abB.onClick = [this] { proc.presets.selectSlot (1); updateHeader(); };
     abCopy.onClick = [this] { proc.presets.copyActiveToOther(); };
@@ -182,46 +183,51 @@ void LindraAudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (Palette::background);
 
-    // Header
-    g.setGradientFill (juce::ColourGradient (Palette::panel, 0.0f, 0.0f, Palette::background, 0.0f, (float) headerArea.getBottom(), false));
+    // Header: a clean white bar with the logo mark and the name
+    g.setColour (Palette::panel);
     g.fillRect (headerArea);
-    g.setColour (Palette::outline.withAlpha (0.6f));
+    g.setColour (Palette::outline);
     g.drawHorizontalLine (headerArea.getBottom() - 1, 0.0f, (float) getWidth());
 
-    auto word = headerArea.reduced (18, 0).removeFromLeft (220);
+    const auto word = headerArea.reduced (18, 0).removeFromLeft (220);
+    constexpr float markSize = 24.0f;
+    drawLozenge (g, juce::Rectangle<float> (markSize, markSize).withCentre ({ (float) word.getX() + markSize * 0.5f, (float) word.getCentreY() }),
+                 Palette::honey, false);
     g.setColour (Palette::text);
-    g.setFont (makeFont (22.0f, true).withExtraKerningFactor (0.22f));
-    g.drawText ("LINDRA", word.removeFromTop (headerArea.getHeight() / 2 + 6).withTrimmedTop (8), juce::Justification::bottomLeft, false);
-    g.setColour (Palette::coral.withAlpha (0.85f));
-    g.setFont (makeFont (9.5f, true).withExtraKerningFactor (0.2f));
-    g.drawText ("RESONANCE SUPPRESSOR", word.withTrimmedTop (1), juce::Justification::topLeft, false);
+    g.setFont (makeFont (28.0f, "Heavy").withExtraKerningFactor (-0.01f));
+    g.drawText ("Lindra", word.withTrimmedLeft ((int) markSize + 10).translated (0, 1), juce::Justification::centredLeft, false);
 
-    // Control panel
+    // Control panel: a white card with a soft shadow
+    juce::Path card;
+    card.addRoundedRectangle (panelArea.toFloat(), 16.0f);
+    juce::DropShadow (juce::Colours::black.withAlpha (0.08f), 18, { 0, 4 }).drawForPath (g, card);
     g.setColour (Palette::panel);
-    g.fillRoundedRectangle (panelArea.toFloat(), 10.0f);
-    g.setColour (Palette::outline.withAlpha (0.7f));
-    g.drawRoundedRectangle (panelArea.toFloat().reduced (0.5f), 10.0f, 1.0f);
+    g.fillPath (card);
 
+    // Section headers: glossy coloured bands with white text, one flavour per section
     const char* titles[] = { "RESONANCE", "DYNAMICS", "SETUP", "OUTPUT" };
-    const juce::Colour titleColours[] = { Palette::coral, Palette::blue, Palette::textDim, Palette::teal };
+    const juce::Colour flavours[] = { Palette::honey, Palette::mint, Palette::citrus, Palette::strawberry };
 
     for (size_t i = 0; i < sections.size(); ++i)
     {
-        const auto s = sections[i];
-        g.setColour (titleColours[i].withAlpha (0.9f));
-        g.setFont (makeFont (10.5f, true).withExtraKerningFactor (0.18f));
-        g.drawText (titles[i], s.withHeight (18), juce::Justification::centredLeft, false);
-
-        if (i > 0)
-        {
-            g.setColour (Palette::outline.withAlpha (0.6f));
-            g.drawVerticalLine (s.getX() - 10, (float) s.getY() + 4.0f, (float) s.getBottom() - 4.0f);
-        }
+        const auto band = sections[i].withHeight (sectionBandHeight).toFloat();
+        const float corner = band.getHeight() * 0.5f;
+        g.setGradientFill (candyGradient (flavours[i], band));
+        g.fillRoundedRectangle (band, corner);
+        drawGloss (g, band, corner, 0.3f);
+        g.setColour (juce::Colours::white);
+        g.setFont (makeFont (12.0f, "Bold").withExtraKerningFactor (0.14f));
+        g.drawText (titles[i], band.reduced (12.0f, 0.0f), juce::Justification::centredLeft, false);
     }
+
+    g.setColour (juce::Colours::white.withAlpha (0.92f));
+    g.setFont (makeFont (11.5f, true));
+    g.drawText ("LATENCY " + shownLatency, sections[2].withHeight (sectionBandHeight).reduced (12, 0),
+                juce::Justification::centredRight, false);
 
     // Setup labels
     const char* setupNames[] = { "MODE", "PHASE", "STEREO", "DETAIL", "KEY" };
-    g.setFont (makeFont (10.5f, true).withExtraKerningFactor (0.1f));
+    g.setFont (makeFont (11.0f, true).withExtraKerningFactor (0.1f));
 
     for (size_t i = 0; i < setupLabels.size(); ++i)
     {
@@ -229,13 +235,10 @@ void LindraAudioProcessorEditor::paint (juce::Graphics& g)
         g.drawText (setupNames[i], setupLabels[i], juce::Justification::centredLeft, false);
     }
 
-    g.setColour (Palette::textFaint);
-    g.setFont (makeFont (10.5f));
-    g.drawText ("LATENCY " + shownLatency, sections[2].withHeight (18), juce::Justification::centredRight, false);
-
     if (shownSidechainWarning)
     {
-        g.setColour (Palette::amber);
+        g.setColour (Palette::ginger);
+        g.setFont (makeFont (10.5f, true));
         g.drawText ("no input", setupLabels[4].withY (setupLabels[4].getBottom() - 2).withHeight (12),
                     juce::Justification::centredLeft, false);
     }
@@ -278,7 +281,7 @@ void LindraAudioProcessorEditor::resized()
     presetNameEditor.setBounds (preset);
 
     // ---- control panel ------------------------------------------------------------------
-    const int panelHeight = juce::jlimit (190, 250, getHeight() / 3);
+    const int panelHeight = juce::jlimit (200, 260, getHeight() / 3);
     panelArea = r.removeFromBottom (panelHeight).reduced (12, 10);
     spectrum.setBounds (r.reduced (12, 0).withTrimmedTop (10));
 
@@ -293,7 +296,7 @@ void LindraAudioProcessorEditor::resized()
     content.removeFromLeft (gap);
     sections[3] = content;
 
-    auto body = [] (juce::Rectangle<int> s) { return s.withTrimmedTop (22); };
+    auto body = [] (juce::Rectangle<int> s) { return s.withTrimmedTop (sectionBandHeight + 8); };
 
     {
         auto s = body (sections[0]);
