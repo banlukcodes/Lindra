@@ -183,15 +183,17 @@ void LindraAudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (Palette::background);
 
-    // Header: a clean white bar with the name
+    // Header: a clean white bar with the cat logo and the name
     g.setColour (Palette::panel);
     g.fillRect (headerArea);
     g.setColour (Palette::outline);
     g.drawHorizontalLine (headerArea.getBottom() - 1, 0.0f, (float) getWidth());
 
-    g.setColour (Palette::text);
-    g.setFont (wordmarkFont (31.0f));
-    g.drawText ("Lindra", headerArea.reduced (20, 0).removeFromLeft (220).translated (0, 1), juce::Justification::centredLeft, false);
+    auto brand = headerArea.reduced (20, 0).removeFromLeft (240).toFloat();
+    constexpr float logoHeight = 36.0f;
+    const float logoWidth = catLogoWidth (logoHeight);
+    drawCatLogo (g, juce::Rectangle<float> (brand.getX(), brand.getCentreY() - logoHeight * 0.5f - 1.0f, logoWidth, logoHeight), Palette::text);
+    drawWordmark (g, "Lindra", brand.withTrimmedLeft (logoWidth + 11.0f), 25.0f, Palette::text);
 
     // Control panel: a white card with a soft shadow
     juce::Path card;

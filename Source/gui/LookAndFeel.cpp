@@ -1,7 +1,56 @@
 #include "LookAndFeel.h"
 
+#include "CatLogo.h"
+
+#include <iterator>
+
 namespace lindra::ui
 {
+namespace
+{
+    /** A smooth closed curve through a polygon (quadratic segments between the midpoints). */
+    template <size_t N>
+    juce::Path smoothClosed (const float (&pts)[N][2])
+    {
+        auto pt = [&] (size_t i) { return juce::Point<float> (pts[i % N][0], pts[i % N][1]); };
+        auto mid = [&] (size_t i) { return (pt (i) + pt (i + 1)) * 0.5f; };
+        juce::Path p;
+        p.startNewSubPath (mid (0));
+
+        for (size_t i = 1; i <= N; ++i)
+            p.quadraticTo (pt (i), mid (i));
+
+        p.closeSubPath();
+        return p;
+    }
+
+    const juce::Path& catLogoPath()
+    {
+        static const juce::Path path = []
+        {
+            juce::Path p;
+            p.addPath (smoothClosed (catlogo::outline));
+            p.addPath (smoothClosed (catlogo::leftEye));
+            p.addPath (smoothClosed (catlogo::rightEye));
+            p.setUsingNonZeroWinding (false);   // the eyes are holes
+            return p;
+        }();
+
+        return path;
+    }
+}
+
+float catLogoWidth (float height)
+{
+    return height * catlogo::aspect;
+}
+
+void drawCatLogo (juce::Graphics& g, juce::Rectangle<float> area, juce::Colour colour)
+{
+    const float h = area.getHeight();
+    g.setColour (colour);
+    g.fillPath (catLogoPath(), juce::AffineTransform::scale (h).translated (area.getX(), area.getY()));
+}
 juce::Font makeFont (float height, bool bold)
 {
     return makeFont (height, bold ? "Demi Bold" : "Medium");
@@ -14,7 +63,30 @@ juce::Font makeFont (float height, const char* style)
 
 juce::Font wordmarkFont (float height)
 {
-    return juce::Font (juce::FontOptions ("Arial Rounded MT Bold", "Regular", height));
+    // Mukta is drawn in the spirit of Frutiger, the closest match to the lettering on the lozenge boxes.
+    return juce::Font (juce::FontOptions ("Mukta Mahee", "ExtraBold", height));
+}
+
+void drawWordmark (juce::Graphics& g, const juce::String& text, juce::Rectangle<float> area, float inkHeight, juce::Colour colour)
+{
+    // Drawn as a path so it can be sized by its actual letter height (Mukta has very tall line
+    // metrics) and given a touch of extra weight with a thin stroke.
+    juce::GlyphArrangement ga;
+    ga.addLineOfText (wordmarkFont (100.0f), text, 0.0f, 0.0f);
+    juce::Path path;
+    ga.createPath (path);
+    const auto b = path.getBounds();
+
+    if (b.isEmpty())
+        return;
+
+    const float scale = inkHeight / b.getHeight();
+    path.applyTransform (juce::AffineTransform::translation (-b.getX(), -b.getCentreY())
+                             .scaled (scale)
+                             .translated (area.getX(), area.getCentreY()));
+    g.setColour (colour);
+    g.fillPath (path);
+    g.strokePath (path, juce::PathStrokeType (inkHeight * 0.045f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 
 juce::ColourGradient candyGradient (juce::Colour c, juce::Rectangle<float> r)

@@ -36,6 +36,14 @@ juce::Font makeFont (float height, const char* style);   // "Medium", "Demi Bold
 /** The "Lindra" wordmark in the header. */
 juce::Font wordmarkFont (float height);
 
+/** The cat silhouette logo (eyes cut out), drawn with its top-left corner at area's origin and
+    scaled to area's height. catLogoWidth() gives the width that goes with a height. */
+void drawCatLogo (juce::Graphics&, juce::Rectangle<float> area, juce::Colour colour);
+float catLogoWidth (float height);
+
+/** Draws the wordmark left-aligned and vertically centred in area, scaled to the given letter height. */
+void drawWordmark (juce::Graphics&, const juce::String& text, juce::Rectangle<float> area, float inkHeight, juce::Colour colour);
+
 /** Glossy candy fill: lighter at the top, deeper at the bottom. */
 juce::ColourGradient candyGradient (juce::Colour flavour, juce::Rectangle<float> area);
 

@@ -17,6 +17,7 @@ ringer eller låter burkigt i samma ögonblick som de uppstår, och dämpar dem 
 | `Tests/` | `DspTests` (mätningar och WAV-exempel), `PluginTests` (processor och skärmbilder), `HostTests` (laddar AU och VST3 som en DAW) |
 | `Docs/` | Manualen (byggs in i pluginet) |
 | `Installer/` | Installationsskript och LÄS MIG för zip-filen |
+| `Tools/` | `trace_logo.py`, som gjorde om kattfotot till logotypens vektorsilhuett (`Source/gui/CatLogo.h`) |
 | `JUCE/` | Ramverket JUCE 9 (nedladdat från github.com/juce-framework/JUCE) |
 
 ## Bygga
