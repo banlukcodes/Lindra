@@ -42,7 +42,8 @@ public:
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
 private:
-    static constexpr int numNodes = 6;   // 0 = low cut, 1..4 = bands, 5 = high cut
+    static constexpr int numNodes = CurveSettings::numBands + 2;   // 0 = low cut, then the bands, last = high cut
+    static constexpr int highCut = numNodes - 1;
     enum class Kind { Bell = 0, LowShelf, HighShelf, LowCut, HighCut };
 
     struct NodeParams
@@ -117,7 +118,7 @@ private:
     float shownRange = 6.0f, targetRange = 6.0f;   // scale of the sensitivity curve (+- dB)
     Ghost ghost;
     int hoverNode = -1, dragNode = -1;
-    juce::Point<float> dragOffset, mousePos;
+    juce::Point<float> dragOffset, mousePos, lastDragPos;
     bool mouseInside = false;
 };
 } // namespace lindra::ui

@@ -6,7 +6,7 @@
 
 namespace lindra::params
 {
-inline constexpr const char* versionString = "1.4.0";
+inline constexpr const char* versionString = "1.5.0";
 
 // Main
 inline constexpr const char* depth       = "depth";

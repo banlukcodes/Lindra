@@ -75,7 +75,7 @@ float totalOffsetDb (const CurveSettings& curve, float hz) noexcept
     for (const auto& b : curve.bands)
         sum += bandGainDb (b, hz);
 
-    return std::clamp (sum, -24.0f, 24.0f);
+    return std::clamp (sum, -CurveSettings::maxBandDb, CurveSettings::maxBandDb);
 }
 
 float curveDb (const CurveSettings& curve, float hz) noexcept
@@ -93,7 +93,7 @@ void computeCurve (const CurveSettings& curve, const float* freqs, int n, float*
         // raises the threshold and also scales the amount, so -12 dB really leaves a region mostly
         // alone and the outside of a low/high cut is not processed at all.
         const float total = curveDb (curve, freqs[i]);
-        offsetDb[i] = std::clamp (total, -24.0f, 24.0f);
+        offsetDb[i] = std::clamp (total, -CurveSettings::maxBandDb, CurveSettings::maxBandDb);
         weight[i] = total < 0.0f ? std::pow (10.0f, std::max (total, -120.0f) / 20.0f) : 1.0f;
     }
 }

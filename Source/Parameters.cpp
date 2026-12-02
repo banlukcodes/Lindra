@@ -62,7 +62,8 @@ BandDefault bandDefault (int band)
         case 0:  return { BandType::LowShelf, 150.0f, 0.71f };
         case 1:  return { BandType::Bell, 500.0f, 1.0f };
         case 2:  return { BandType::Bell, 2500.0f, 1.0f };
-        default: return { BandType::HighShelf, 8000.0f, 0.71f };
+        case 3:  return { BandType::HighShelf, 8000.0f, 0.71f };
+        default: return { BandType::Bell, 1000.0f, 1.0f };
     }
 }
 
@@ -109,7 +110,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
         layout.add (std::make_unique<Choice> (id (bandId (b, "type")), name + "Type", bandTypeChoices(), (int) def.type));
         layout.add (std::make_unique<Float> (id (bandId (b, "freq")), name + "Freq", logRange (20.0f, 20000.0f), def.freq, hzAttr()));
         layout.add (std::make_unique<Float> (id (bandId (b, "gain")), name + "Sensitivity",
-                                             juce::NormalisableRange<float> (-24.0f, 24.0f, 0.01f), 0.0f, dbAttr (true)));
+                                             juce::NormalisableRange<float> (-CurveSettings::maxBandDb, CurveSettings::maxBandDb, 0.01f), 0.0f, dbAttr (true)));
         layout.add (std::make_unique<Float> (id (bandId (b, "q")), name + "Q", logRange (0.1f, 10.0f, 0.001f), def.q,
                                              FloatAttr().withStringFromValueFunction ([] (float v, int) { return juce::String (v, 2); })));
     }

@@ -23,6 +23,8 @@ namespace Palette
     inline const juce::Colour mint        { 0xff12a7e2 };   // dynamics
     inline const juce::Colour citrus      { 0xff74bf31 };   // setup
     inline const juce::Colour ginger      { 0xffe23c2c };   // bypass, warnings
+    inline const juce::Colour grape       { 0xff8b5cf0 };   // extra band flavours
+    inline const juce::Colour lemon       { 0xfff2bd0e };
 
     // Display roles
     inline const juce::Colour curve       { 0xff2e333b };   // sensitivity curve

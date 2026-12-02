@@ -16,19 +16,17 @@ namespace
     constexpr float reductionHeight = 0.5f;       // share of the plot used by -24 dB
     constexpr float sensCentre = 0.62f, sensHeight = 0.3f;   // +-range spans 32 %..92 % of the height
     constexpr float nodeRadius = 8.5f;
-    constexpr float rangeSteps[] = { 6.0f, 12.0f, 18.0f, 24.0f };
+    constexpr float rangeSteps[] = { 6.0f, 12.0f, 18.0f, 24.0f, 36.0f, 48.0f };
 
     /** The bands are like a box of assorted lozenges; low and high cut are neutral. */
     juce::Colour nodeFlavour (int node)
     {
-        switch (node)
-        {
-            case 1:  return Palette::strawberry;
-            case 2:  return Palette::citrus;
-            case 3:  return Palette::honey;
-            case 4:  return Palette::mint;
-            default: return Palette::curve;
-        }
+        if (node < 1 || node > CurveSettings::numBands)
+            return Palette::curve;
+
+        const juce::Colour flavours[] = { Palette::strawberry, Palette::citrus, Palette::honey, Palette::mint,
+                                          Palette::grape, Palette::ginger, Palette::orange, Palette::lemon };
+        return flavours[(node - 1) % 8];
     }
 
     /** Light smoothing across frequency for the display only (calm, no jitter). */
@@ -62,7 +60,7 @@ SpectrumView::SpectrumView (LindraAudioProcessor& p) : processor (p)
     auto get = [&s] (const juce::String& id) { return s.getParameter (id); };
 
     nodes[0] = { get (params::lowCutOn), get (params::lowCutFreq), nullptr, get (params::lowCutQ), nullptr, get (params::lowCutSlope) };
-    nodes[5] = { get (params::highCutOn), get (params::highCutFreq), nullptr, get (params::highCutQ), nullptr, get (params::highCutSlope) };
+    nodes[highCut] = { get (params::highCutOn), get (params::highCutFreq), nullptr, get (params::highCutQ), nullptr, get (params::highCutSlope) };
 
     for (int b = 0; b < CurveSettings::numBands; ++b)
         nodes[(size_t) b + 1] = { get (params::bandId (b, "on")), get (params::bandId (b, "freq")), get (params::bandId (b, "gain")),
@@ -74,9 +72,6 @@ SpectrumView::SpectrumView (LindraAudioProcessor& p) : processor (p)
     targetIn.fill (-160.0f);
     targetOut.fill (-160.0f);
 
-    setTooltip ("Click to add a band: the ghost point shows what you get (low/high cut at the edges, shelves next to them, "
-                "bells in the middle). Raise a band to make Lindra work harder there, lower it to leave that region alone. "
-                "Drag to move, scroll to change width or slope, double-click or Alt-click to remove, right-click for options.");
 }
 
 //==============================================================================
@@ -122,10 +117,10 @@ CurveSettings SpectrumView::readCurve() const
     c.lowCutFreq = value (nodes[0].freq);
     c.lowCutSlope = juce::roundToInt (value (nodes[0].slope));
     c.lowCutQ = value (nodes[0].q);
-    c.highCutOn = isActive (5);
-    c.highCutFreq = value (nodes[5].freq);
-    c.highCutSlope = juce::roundToInt (value (nodes[5].slope));
-    c.highCutQ = value (nodes[5].q);
+    c.highCutOn = isActive (highCut);
+    c.highCutFreq = value (nodes[highCut].freq);
+    c.highCutSlope = juce::roundToInt (value (nodes[highCut].slope));
+    c.highCutQ = value (nodes[highCut].q);
 
     for (int b = 0; b < CurveSettings::numBands; ++b)
     {
@@ -325,8 +320,9 @@ void SpectrumView::advance (const AnalyzerFrame* f, float dt)
 
 void SpectrumView::updateRange (float dt)
 {
-    // The curve's scale follows the biggest adjustment in steps, like FabFilter's display range.
-    // Every point must fit: bands by their gain, cuts by where they sit on the curve.
+    // The curve's scale follows the biggest adjustment in steps, both up and down, also while
+    // dragging. It grows as soon as something gets close to the edge and shrinks only when
+    // everything fits comfortably in a smaller step, so it never flickers between two steps.
     float needed = 0.0f;
     const auto curve = readCurve();
 
@@ -339,21 +335,33 @@ void SpectrumView::updateRange (float dt)
                                              : std::abs (value (nodes[(size_t) i].gain)));
     }
 
-    float target = rangeSteps[std::size (rangeSteps) - 1];
+    float fits = rangeSteps[std::size (rangeSteps) - 1];
 
     for (float step : rangeSteps)
     {
         if (needed <= step * 0.92f)
         {
-            target = step;
+            fits = step;
             break;
         }
     }
 
-    if (dragNode >= 0)
-        target = std::max (target, targetRange);   // never shrink under the mouse
+    if (fits > targetRange)
+    {
+        targetRange = fits;
+    }
+    else if (fits < targetRange)
+    {
+        for (float step : rangeSteps)
+        {
+            if (step < targetRange && needed <= step * 0.75f)
+            {
+                targetRange = step;
+                break;
+            }
+        }
+    }
 
-    targetRange = target;
     shownRange += (targetRange - shownRange) * (1.0f - std::exp (-dt / 0.15f));
 }
 
@@ -753,10 +761,12 @@ void SpectrumView::drawLabelBox (juce::Graphics& g, juce::Point<float> anchor, c
 
 void SpectrumView::drawReadouts (juce::Graphics& g)
 {
-    // Strongest current reduction, top left
+    // Strongest current reduction (the deepest point of the orange curve), top left: just the value
+    const bool reducing = shownMax >= 0.05f;
     g.setFont (makeFont (12.5f, "Bold").withExtraKerningFactor (0.06f));
-    g.setColour (Palette::orange.withAlpha (shownMax > 0.05f ? 1.0f : 0.45f));
-    g.drawText ("MAX  -" + juce::String (shownMax, 1) + " dB", juce::Rectangle<float> (plot.getX() + 14.0f, plot.getY() + 10.0f, 160.0f, 18.0f),
+    g.setColour (Palette::orange.withAlpha (reducing ? 1.0f : 0.45f));
+    g.drawText (reducing ? "-" + juce::String (shownMax, 1) + " dB" : juce::String ("0.0 dB"),
+                juce::Rectangle<float> (plot.getX() + 14.0f, plot.getY() + 10.0f, 120.0f, 18.0f),
                 juce::Justification::centredLeft, false);
 
     const int shownNode = dragNode >= 0 ? dragNode : hoverNode;
@@ -798,7 +808,7 @@ void SpectrumView::updateGhost (juce::Point<float> p)
     int node = -1;
 
     if (kind == Kind::LowCut)   { if (! isActive (0)) node = 0; else kind = Kind::LowShelf; }
-    if (kind == Kind::HighCut)  { if (! isActive (5)) node = 5; else kind = Kind::HighShelf; }
+    if (kind == Kind::HighCut)  { if (! isActive (highCut)) node = highCut; else kind = Kind::HighShelf; }
 
     if (node < 0)
         node = freeBand();
@@ -810,7 +820,8 @@ void SpectrumView::updateGhost (juce::Point<float> p)
     ghost.node = node;
     ghost.kind = kind;
     ghost.freq = freqForX (p.x);
-    ghost.gainDb = isCut (node) ? 0.0f : std::round (juce::jlimit (-24.0f, 24.0f, sensitivityForY (p.y)) * 10.0f) / 10.0f;
+    const float maxDb = CurveSettings::maxBandDb;
+    ghost.gainDb = isCut (node) ? 0.0f : std::round (juce::jlimit (-maxDb, maxDb, sensitivityForY (p.y)) * 10.0f) / 10.0f;
 }
 
 void SpectrumView::createFromGhost (juce::Point<float> mouse)
@@ -843,6 +854,7 @@ void SpectrumView::beginDrag (int n, juce::Point<float> mouse)
     dragNode = n;
     hoverNode = n;
     dragOffset = nodePosition (n) - mouse;
+    lastDragPos = mouse;
     auto& np = nodes[(size_t) n];
     np.freq->beginChangeGesture();
 
@@ -934,22 +946,19 @@ void SpectrumView::mouseDrag (const juce::MouseEvent& e)
         return;
 
     auto& np = nodes[(size_t) dragNode];
-    const auto pos = e.position + dragOffset;
-    const float freq = freqForX (juce::jlimit (plot.getX(), plot.getRight(), pos.x));
+    const float freq = freqForX (juce::jlimit (plot.getX(), plot.getRight(), e.position.x + dragOffset.x));
     set (np.freq, freq);
 
+    // Vertical moves are relative: dB per pixel at the current scale. The scale can then grow and
+    // shrink freely while you drag without changing the value under the mouse by itself.
+    const float dbPerPixel = shownRange / juce::jmax (1.0f, plot.getHeight() * sensHeight);
+    const float deltaDb = -(e.position.y - lastDragPos.y) * dbPerPixel;
+    lastDragPos = e.position;
+
     if (isCut (dragNode))
-    {
-        // The node sits on the curve at the cutoff, where the cut's own height is exactly its Q.
-        auto rest = readCurve();
-        (dragNode == 0 ? rest.lowCutOn : rest.highCutOn) = false;
-        const float wantedDb = sensitivityForY (pos.y);
-        set (np.q, juce::jlimit (0.3f, 4.0f, std::pow (10.0f, (wantedDb - curveDb (rest, freq)) / 20.0f)));
-    }
+        set (np.q, juce::jlimit (0.3f, 4.0f, value (np.q) * std::pow (10.0f, deltaDb / 20.0f)));
     else
-    {
-        set (np.gain, juce::jlimit (-24.0f, 24.0f, sensitivityForY (pos.y)));
-    }
+        set (np.gain, juce::jlimit (-CurveSettings::maxBandDb, CurveSettings::maxBandDb, value (np.gain) + deltaDb));
 
     repaint();
 }

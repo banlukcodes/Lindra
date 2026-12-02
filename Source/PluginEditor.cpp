@@ -85,7 +85,7 @@ LindraAudioProcessorEditor::LindraAudioProcessorEditor (LindraAudioProcessor& p)
     abA.setClickingTogglesState (false);
     abB.setClickingTogglesState (false);
     abA.setColour (juce::TextButton::buttonOnColourId, Palette::honey);
-    abB.setColour (juce::TextButton::buttonOnColourId, Palette::honey);
+    abB.setColour (juce::TextButton::buttonOnColourId, Palette::mint);
     abA.onClick = [this] { proc.presets.selectSlot (0); updateHeader(); };
     abB.onClick = [this] { proc.presets.selectSlot (1); updateHeader(); };
     abCopy.onClick = [this] { proc.presets.copyActiveToOther(); };

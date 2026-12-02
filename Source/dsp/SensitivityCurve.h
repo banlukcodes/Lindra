@@ -27,7 +27,8 @@ struct BandSettings
 
 struct CurveSettings
 {
-    static constexpr int numBands = 4;
+    static constexpr int numBands = 8;
+    static constexpr float maxBandDb = 48.0f;
 
     static constexpr float neutralQ = 0.70710678f;   // Butterworth: no resonance at the corner
 
