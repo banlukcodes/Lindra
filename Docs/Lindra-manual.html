@@ -5,50 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bipacksedel: Lindra</title>
 <style>
-  /* An old, typewritten package leaflet: Courier on yellowed paper. */
-  :root { color-scheme: light; --ink: #2a2520; --dim: #5b5348; --line: #3a332b; --paper: #f3ecd8; }
+  /* A plain package leaflet, like the one in a medicine box: typewriter text on white paper, nothing else. */
+  :root { color-scheme: light; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #d8d0bb; color: var(--ink);
-         font: 14.5px/1.65 "Courier New", Courier, "American Typewriter", monospace; }
-  .paper { max-width: 800px; margin: 32px auto; padding: 52px 60px 64px;
-           background:
-             radial-gradient(circle at 10% 6%, rgba(150, 115, 50, .12), transparent 38%),
-             radial-gradient(circle at 92% 94%, rgba(150, 115, 50, .14), transparent 44%),
-             radial-gradient(circle at 75% 18%, rgba(255, 255, 255, .45), transparent 48%),
-             radial-gradient(circle at 30% 70%, rgba(140, 110, 55, .06), transparent 40%),
-             var(--paper);
-           box-shadow: 0 2px 16px rgba(60, 40, 10, .22);
-           text-shadow: 0 0 .6px rgba(42, 37, 32, .5); }   /* a touch of ink bleed */
-  .kicker { max-width: none; text-align: center; font-weight: 700; font-size: 15px; letter-spacing: .22em;
-            text-transform: uppercase; border-top: 3px double var(--line); border-bottom: 3px double var(--line);
-            padding: 7px 0; margin: 0 0 22px; }
-  h1 { font-size: 30px; margin: 0; text-align: center; letter-spacing: .16em; text-transform: uppercase; }
-  .subtitle { text-align: center; margin: 8px 0 2px; max-width: none; }
-  .meta { text-align: center; color: var(--dim); font-size: 13px; margin: 0 0 24px; max-width: none; }
-  .read { border: 1px solid var(--line); outline: 1px solid var(--line); outline-offset: 3px;
-          padding: 12px 16px; margin: 0 0 24px; }
-  .read p { margin: 0 0 8px; font-weight: 700; }
-  .read ul { margin: 0; padding-left: 22px; }
+  body { margin: 0; background: #fff; color: #000; font: 14.5px/1.6 "Courier New", Courier, monospace; }
+  .paper { max-width: 760px; margin: 0 auto; padding: 40px 28px 56px; }
+  p { margin: 0 0 10px; }
+  .kicker, h1, .subtitle, .meta { margin: 0; text-align: center; }
+  .kicker { font-weight: 700; }
+  h1 { font-size: 20px; margin: 6px 0 4px; }
+  .meta { margin-bottom: 26px; }
+  .read { margin: 0 0 20px; }
+  .read p { font-weight: 700; margin-bottom: 6px; }
   .toc { margin: 0 0 8px; }
-  .toc ol { margin: 6px 0 0; padding-left: 26px; }
-  h2 { font-size: 16px; margin: 38px 0 10px; text-transform: uppercase; letter-spacing: .06em;
-       border-bottom: 1px solid var(--line); padding-bottom: 3px; }
-  h3 { font-size: 14.5px; margin: 22px 0 6px; text-decoration: underline; text-underline-offset: 3px; }
-  p, li { max-width: none; }
-  ul { list-style: "- "; padding-left: 22px; }
-  ol { padding-left: 26px; }
-  li { margin: 3px 0; }
-  a { color: var(--ink); }
-  table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 13.5px; }
-  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border: 1px solid var(--line); }
-  th { font-weight: 700; text-transform: uppercase; font-size: 12.5px; letter-spacing: .05em; background: rgba(120, 95, 50, .08); }
+  h2 { font-size: 15.5px; margin: 34px 0 8px; }
+  h3 { font-size: 14.5px; margin: 20px 0 6px; }
+  ul { list-style: "- "; padding-left: 22px; margin: 6px 0 12px; }
+  ol { padding-left: 26px; margin: 6px 0 12px; }
+  li { margin: 2px 0; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 13.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border: 1px solid #000; }
   td:first-child { font-weight: 700; white-space: nowrap; }
-  code, kbd { font: inherit; background: none; padding: 0; text-decoration: underline dotted; text-underline-offset: 3px; }
-  .box { border: 1px dashed var(--line); padding: 10px 14px; margin: 14px 0; }
-  .footer { margin-top: 38px; padding-top: 10px; border-top: 3px double var(--line); font-size: 12.5px;
-            color: var(--dim); text-align: center; }
-  @media (max-width: 700px) { .paper { padding: 28px 18px; margin: 0; } }
-  @media print { body { background: #fff; } .paper { box-shadow: none; margin: 0; max-width: none; background: #fff; text-shadow: none; } }
+  code, kbd { font: inherit; }
+  .box { margin: 12px 0; }
+  .footer { margin-top: 36px; font-size: 13px; }
+  @media print { .paper { padding: 0; max-width: none; } }
 </style>
 </head>
 <body>
@@ -57,7 +40,7 @@
 <p class="kicker">Bipacksedel: Information till användaren</p>
 <h1>Lindra</h1>
 <p class="subtitle"><strong>dynamisk resonansdämpare</strong>, plugin för ljud (AU, VST3, AAX och fristående app)</p>
-<p class="meta">Version 1.5 · för macOS 12 eller senare · Apple Silicon och Intel</p>
+<p class="meta">Version 1.6 · för macOS 12 eller senare · Apple Silicon och Intel</p>
 
 <div class="read">
   <p>Läs noga igenom denna bipacksedel innan du börjar använda Lindra. Den innehåller information som är viktig för dig.</p>
@@ -162,16 +145,16 @@ koppling till något läkemedelsföretag.</p>
       Dra vågrätt för frekvensen och lodrätt för <strong>resonansen (Q)</strong> i hörnet. En topp vid hörnet gör att Lindra arbetar extra just där.</li>
   <li><strong>Scrolla</strong> på en punkt för att ändra bredden (Q) på ett band eller brantheten på ett pass (6–48 dB/oktav).</li>
   <li><strong>Dubbelklicka</strong> eller <strong>Alt-klicka</strong> för att ta bort. <strong>Högerklicka</strong> för en meny med typ, branthet och Ta bort.</li>
-  <li>Skalan till vänster <strong>växer och krymper i steg</strong> (från ±6 upp till ±48 dB) efter hur stora ändringar du gör, både medan du drar och när du släpper.</li>
-  <li>Upp till åtta band, plus ett lågpass och ett högpass. Banden går upp till ±48 dB.</li>
+  <li>Skalan till vänster <strong>växer och krymper i steg</strong> (från ±6 upp till ±24 dB) efter hur stora ändringar du gör, både medan du drar och när du släpper.</li>
+  <li>Upp till åtta band, plus ett lågpass och ett högpass. Banden går upp till ±24 dB.</li>
 </ul>
 
 <h3>Spektrumvyn</h3>
 <ul>
   <li>Den grå ytan är ljudet in och den ljusa linjen ljudet ut.</li>
-  <li>Den orange kurvan uppifrån visar dämpningen just nu (skalan står till höger). Siffran uppe till vänster,
-      till exempel <code>-3.2 dB</code>, visar hur mycket Lindra dämpar där det dämpar som mest, alltså den djupaste punkten
-      på den orange kurvan.</li>
+  <li>Kurvan uppifrån visar dämpningen just nu (skalan står till höger). Den är orange när A är vald och blå när B är vald.
+      Siffran uppe till vänster, till exempel <code>-3.2 dB</code>, visar hur mycket Lindra dämpar där det dämpar som mest,
+      alltså kurvans djupaste punkt.</li>
   <li>Håll pekaren över vyn för att se frekvens, tonnamn och dämpning, till exempel <code>2.49 kHz D#7 +12c</code>.</li>
 </ul>
 
@@ -179,7 +162,7 @@ koppling till något läkemedelsföretag.</p>
 <ul>
   <li>Klicka på preset-namnet för att välja bland 24 presets i sex kategorier. Pilarna bläddrar.</li>
   <li><strong>SAVE</strong> sparar en egen preset i <em>Musik → Lindra → Presets</em>. Filerna kan du dela med kurskamrater.</li>
-  <li><strong>A</strong> (orange) och <strong>B</strong> (blå) är två inställningar att jämföra, och <strong>A &gt; B</strong> kopierar. Ångra och gör om gäller dina egna ändringar.</li>
+  <li><strong>A</strong> (orange) och <strong>B</strong> (blå) är två inställningar att jämföra. Dämpningskurvan får samma färg, så du ser direkt vilken som är vald. <strong>A &gt; B</strong> kopierar. Ångra och gör om gäller dina egna ändringar.</li>
 </ul>
 
 <h3>Rekommenderad dosering</h3>
@@ -218,7 +201,7 @@ finns sparade, så den som underhåller pluginet kan alltid gå tillbaka till en
 <ul>
   <li><strong>På den här datorn</strong> ligger Lindra i <code>~/Library/Audio/Plug-Ins/Components</code> (AU) och <code>~/Library/Audio/Plug-Ins/VST3</code>.
       Om Logic inte hittar det: <em>Plug-in Manager → Reset &amp; Rescan Selection</em>.</li>
-  <li><strong>På andra Mac-datorer</strong> packar du upp <code>Lindra-1.5.0-macOS.zip</code>, högerklickar på <em>Installera Lindra.command</em> och väljer Öppna.
+  <li><strong>På andra Mac-datorer</strong> packar du upp <code>Lindra-1.6.0-macOS.zip</code>, högerklickar på <em>Installera Lindra.command</em> och väljer Öppna.
       För bred spridning behövs signering och notarisering med ett Apple Developer-ID.</li>
   <li><strong>Pro Tools (AAX):</strong> mappen <code>Release/AAX (unsigned)</code> måste signeras med PACE:s verktyg <em>wraptool</em>. Det kräver ett utvecklarkonto hos Avid och PACE.</li>
   <li><strong>Windows:</strong> källkoden är plattformsoberoende och kan byggas med Visual Studio och CMake.</li>
@@ -262,7 +245,7 @@ minimumfas- eller nollfasfilter.</p>
 <h3>Tillverkare</h3>
 <p>Lindra Audio. Byggt med JUCE 9 under licensen AGPLv3, så den som delar pluginet ska också dela källkoden.</p>
 
-<p class="footer">Lindra 1.5 · skapad för studenter och lärare vid Kungliga Musikhögskolan.
+<p class="footer">Lindra 1.6 · skapad för studenter och lärare vid Kungliga Musikhögskolan.
 Denna bipacksedel ändrades senast 2026-12-02. Innehållet gäller ljud, inte människor.</p>
 </div>
 </body>

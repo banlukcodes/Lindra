@@ -16,7 +16,21 @@ namespace
     constexpr float reductionHeight = 0.5f;       // share of the plot used by -24 dB
     constexpr float sensCentre = 0.62f, sensHeight = 0.3f;   // +-range spans 32 %..92 % of the height
     constexpr float nodeRadius = 8.5f;
-    constexpr float rangeSteps[] = { 6.0f, 12.0f, 18.0f, 24.0f, 36.0f, 48.0f };
+    constexpr float rangeSteps[] = { 6.0f, 12.0f, 18.0f, 24.0f };
+
+    /** The reduction is drawn in the colour of the active A/B slot: honey and orange for A, blue for B. */
+    struct ReductionColours
+    {
+        juce::Colour light, grid, line;
+    };
+
+    ReductionColours reductionColours (bool slotB)
+    {
+        if (slotB)
+            return { juce::Colour (0xff9adcfa), Palette::mint, juce::Colour (0xff0a8fd1) };
+
+        return { juce::Colour (0xffffc83d), Palette::honey, Palette::orange };
+    }
 
     /** The bands are like a box of assorted lozenges; low and high cut are neutral. */
     juce::Colour nodeFlavour (int node)
@@ -456,12 +470,14 @@ void SpectrumView::drawGrid (juce::Graphics& g)
     }
 
     // Reduction scale (from the top)
+    const auto rc = reductionColours (processor.presets.getActiveSlot() == 1);
+
     for (float db : { 6.0f, 12.0f, 18.0f, 24.0f })
     {
         const float y = yReduction (db);
-        g.setColour (Palette::honey.withAlpha (0.12f));
+        g.setColour (rc.grid.withAlpha (0.12f));
         g.drawHorizontalLine (juce::roundToInt (y), plot.getX(), plot.getRight());
-        g.setColour (Palette::orange.withAlpha (0.65f));
+        g.setColour (rc.line.withAlpha (0.65f));
         g.drawText ("-" + juce::String ((int) db), juce::Rectangle<float> (plot.getRight() - 36.0f, y - 7.0f, 30.0f, 14.0f),
                     juce::Justification::centredRight, false);
     }
@@ -568,12 +584,13 @@ void SpectrumView::drawReduction (juce::Graphics& g)
     area.lineTo (lastX, plot.getY());
     area.closeSubPath();
 
-    // Honey-and-lemon gradient, like a glossy sweet
-    juce::ColourGradient fillGradient (juce::Colour (0xffffc83d).withAlpha (0.95f), 0.0f, plot.getY(),
-                                       Palette::orange.withAlpha (0.6f), 0.0f, yReduction (12.0f), false);
+    // A glossy gradient like a sweet: honey and lemon for A, blue for B
+    const auto rc = reductionColours (processor.presets.getActiveSlot() == 1);
+    juce::ColourGradient fillGradient (rc.light.withAlpha (0.95f), 0.0f, plot.getY(),
+                                       rc.line.withAlpha (0.6f), 0.0f, yReduction (12.0f), false);
     g.setGradientFill (fillGradient);
     g.fillPath (area);
-    g.setColour (Palette::orange);
+    g.setColour (rc.line);
     g.strokePath (line, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 
@@ -764,7 +781,7 @@ void SpectrumView::drawReadouts (juce::Graphics& g)
     // Strongest current reduction (the deepest point of the orange curve), top left: just the value
     const bool reducing = shownMax >= 0.05f;
     g.setFont (makeFont (12.5f, "Bold").withExtraKerningFactor (0.06f));
-    g.setColour (Palette::orange.withAlpha (reducing ? 1.0f : 0.45f));
+    g.setColour (reductionColours (processor.presets.getActiveSlot() == 1).line.withAlpha (reducing ? 1.0f : 0.45f));
     g.drawText (reducing ? "-" + juce::String (shownMax, 1) + " dB" : juce::String ("0.0 dB"),
                 juce::Rectangle<float> (plot.getX() + 14.0f, plot.getY() + 10.0f, 120.0f, 18.0f),
                 juce::Justification::centredLeft, false);

@@ -337,7 +337,10 @@ int main (int argc, char** argv)
         TestSignal sig (fs);
         snapshot (p, sig, 1080, 680, outDir.getChildFile ("editor_default.png"));
         snapshot (p, sig, 860, 560, outDir.getChildFile ("editor_small.png"));
-        check (true, "editor opens and renders at two sizes");
+        p.presets.copyActiveToOther();   // the same setting in B, so only the colour differs
+        p.presets.selectSlot (1);
+        snapshot (p, sig, 1080, 680, outDir.getChildFile ("editor_slot_b.png"));
+        check (p.presets.getActiveSlot() == 1, "editor opens and renders at two sizes and in slot B");
     }
 
     std::printf ("\n%s (%d failure%s)\n", failures == 0 ? "ALL TESTS PASSED" : "SOME TESTS FAILED", failures, failures == 1 ? "" : "s");

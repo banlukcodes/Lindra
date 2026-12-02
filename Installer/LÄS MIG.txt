@@ -1,4 +1,4 @@
-LINDRA 1.5 – dynamisk resonansdämpare
+LINDRA 1.6 – dynamisk resonansdämpare
 =====================================
 
 Lindra hittar resonanser som skaver, ringer eller låter burkigt och dämpar
