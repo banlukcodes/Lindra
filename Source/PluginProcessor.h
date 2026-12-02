@@ -7,6 +7,7 @@
 #include "UndoHistory.h"
 #include "dsp/SensitivityCurve.h"
 #include "dsp/SpectralEngine.h"
+#include "update/UpdateService.h"
 
 class LindraAudioProcessor : public juce::AudioProcessor,
                              private juce::Timer
@@ -54,6 +55,7 @@ public:
     juce::AudioProcessorValueTreeState apvts;
     lindra::PresetManager presets { apvts };
     lindra::UndoHistory undoHistory { *this };
+    juce::SharedResourcePointer<lindra::update::Service> updates;   // shared by every Lindra in the host
 
     // GUI settings stored with the session
     int editorWidth = 1080, editorHeight = 680;

@@ -40,7 +40,7 @@
 <p class="kicker">Bipacksedel: Information till användaren</p>
 <h1>Lindra</h1>
 <p class="subtitle"><strong>dynamisk resonansdämpare</strong>, plugin för ljud (AU, VST3, AAX och fristående app)</p>
-<p class="meta">Version 1.6 · för macOS 12 eller senare · Apple Silicon och Intel</p>
+<p class="meta">Version 1.7 · för macOS 12 eller senare · Apple Silicon och Intel</p>
 
 <div class="read">
   <p>Läs noga igenom denna bipacksedel innan du börjar använda Lindra. Den innehåller information som är viktig för dig.</p>
@@ -201,13 +201,28 @@ finns sparade, så den som underhåller pluginet kan alltid gå tillbaka till en
 <ul>
   <li><strong>På den här datorn</strong> ligger Lindra i <code>~/Library/Audio/Plug-Ins/Components</code> (AU) och <code>~/Library/Audio/Plug-Ins/VST3</code>.
       Om Logic inte hittar det: <em>Plug-in Manager → Reset &amp; Rescan Selection</em>.</li>
-  <li><strong>På andra Mac-datorer</strong> packar du upp <code>Lindra-1.6.0-macOS.zip</code>, högerklickar på <em>Installera Lindra.command</em> och väljer Öppna.
+  <li><strong>På andra Mac-datorer</strong> packar du upp <code>Lindra-1.7.0-macOS.zip</code>, högerklickar på <em>Installera Lindra.command</em> och väljer Öppna.
       För bred spridning behövs signering och notarisering med ett Apple Developer-ID.</li>
   <li><strong>Pro Tools (AAX):</strong> mappen <code>Release/AAX (unsigned)</code> måste signeras med PACE:s verktyg <em>wraptool</em>. Det kräver ett utvecklarkonto hos Avid och PACE.</li>
   <li><strong>Windows:</strong> källkoden är plattformsoberoende och kan byggas med Visual Studio och CMake.</li>
   <li><strong>Egna presets</strong> sparas i <code>~/Music/Lindra/Presets</code>.</li>
 </ul>
-<p>Förvaras utom räckhåll för stressade mastringstekniker. Lindra har inget utgångsdatum.</p>
+
+<h3>Uppdateringar</h3>
+<ul>
+  <li>När det finns en ny version visas en grön knapp, <code>UPDATE</code>, bredvid namnet uppe till vänster.</li>
+  <li>Klicka på den, läs vad som är nytt och välj <em>Install</em>. Starta sedan om Logic eller programmet du använder.
+      Tills dess fungerar den Lindra som redan är öppen som vanligt.</li>
+  <li>Dina projekt behåller sina inställningar, men en ny version kan låta lite annorlunda. Uppdatera gärna mellan två projekt.</li>
+  <li>Lindra kollar högst en gång om dagen genom att hämta en liten fil från Lindras sida på GitHub. Inget om dig eller
+      dina projekt skickas med. GitHub ser bara det som syns vid alla besök på en webbsida, som din IP-adress, och vilken
+      version av Lindra du har.</li>
+  <li>Varje uppdatering är signerad. Lindra installerar bara uppdateringar som är signerade av Lindras utvecklare och
+      som kommer fram oskadda.</li>
+  <li>I menyn ⋯ kan du kolla direkt (<em>Check for updates</em>) eller stänga av den automatiska kollen.</li>
+  <li>Nya versioner finns också på <code>github.com/banlukcodes/Lindra/releases</code>, om du vill installera för hand.</li>
+</ul>
+<p>Förvaras utom räckhåll för stressade mastringstekniker. Lindra har inget utgångsdatum, men håll det gärna uppdaterat.</p>
 
 <!-- ======================================================================= -->
 <h2 id="s6">6. Förpackningens innehåll och övriga upplysningar</h2>
@@ -243,9 +258,10 @@ minimumfas- eller nollfasfilter.</p>
   <li>Förekon före trumslag ligger 75 dB under slaget med minimumfas. Resultatet är nivåoberoende.</li>
 </ul>
 <h3>Tillverkare</h3>
-<p>Lindra Audio. Byggt med JUCE 9 under licensen AGPLv3, så den som delar pluginet ska också dela källkoden.</p>
+<p>Lindra Audio. Byggt med JUCE 9 under licensen AGPLv3, så den som delar pluginet ska också dela källkoden.
+Källkoden finns på <code>github.com/banlukcodes/Lindra</code>.</p>
 
-<p class="footer">Lindra 1.6 · skapad för studenter och lärare vid Kungliga Musikhögskolan.
+<p class="footer">Lindra 1.7 · skapad för studenter och lärare vid Kungliga Musikhögskolan.
 Denna bipacksedel ändrades senast 2026-12-02. Innehållet gäller ljud, inte människor.</p>
 </div>
 </body>

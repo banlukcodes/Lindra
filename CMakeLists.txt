@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Architectures to build")
 
-project(Lindra VERSION 1.6.0 LANGUAGES C CXX)
+project(Lindra VERSION 1.7.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,8 +15,14 @@ set(LINDRA_DSP_SOURCES
     Source/dsp/SpectralEngine.cpp
     Source/dsp/SensitivityCurve.cpp)
 
+# Checking for, downloading and installing new versions (the UPDATE button)
+set(LINDRA_UPDATE_SOURCES
+    Source/update/UpdateCore.cpp
+    Source/update/UpdateService.cpp)
+
 set(LINDRA_PLUGIN_SOURCES
     ${LINDRA_DSP_SOURCES}
+    ${LINDRA_UPDATE_SOURCES}
     Source/Parameters.cpp
     Source/Presets.cpp
     Source/PluginProcessor.cpp
@@ -25,7 +31,9 @@ set(LINDRA_PLUGIN_SOURCES
     Source/gui/Controls.cpp
     Source/gui/SpectrumView.cpp)
 
+# The version number is only written in project() above; everything else takes it from here.
 set(LINDRA_DEFINITIONS
+    "LINDRA_VERSION_STRING=\"${PROJECT_VERSION}\""
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0)
@@ -37,7 +45,7 @@ juce_add_binary_data(LindraBinaryData SOURCES Docs/Lindra-manual.html)
 # The plug-in: AU (Logic, GarageBand), VST3 (Reaper, Cubase, Ableton, Studio One...)
 # and a standalone app.
 juce_add_plugin(Lindra
-    VERSION 1.6.0
+    VERSION ${PROJECT_VERSION}
     COMPANY_NAME "Lindra Audio"
     BUNDLE_ID "se.lindraaudio.lindra"
     PLUGIN_MANUFACTURER_CODE Lnda
@@ -84,6 +92,16 @@ target_link_libraries(LindraPluginTests
     PRIVATE juce::juce_audio_utils juce::juce_dsp LindraBinaryData
     PUBLIC juce::juce_recommended_config_flags)
 set_target_properties(LindraPluginTests PROPERTIES OSX_ARCHITECTURES arm64)
+
+# Signatures, version checks and a whole update from a local "release page" into temporary folders.
+juce_add_console_app(LindraUpdateTests PRODUCT_NAME "LindraUpdateTests")
+target_sources(LindraUpdateTests PRIVATE Tests/UpdateTests.cpp ${LINDRA_UPDATE_SOURCES})
+target_include_directories(LindraUpdateTests PRIVATE Source)
+target_compile_definitions(LindraUpdateTests PRIVATE ${LINDRA_DEFINITIONS})
+target_link_libraries(LindraUpdateTests
+    PRIVATE juce::juce_data_structures
+    PUBLIC juce::juce_recommended_config_flags)
+set_target_properties(LindraUpdateTests PROPERTIES OSX_ARCHITECTURES arm64)
 
 # Loads the built AU and VST3 exactly like a DAW does (run after building the plug-in).
 juce_add_console_app(LindraHostTests PRODUCT_NAME "LindraHostTests" PLUGINHOST_AU TRUE)

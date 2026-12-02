@@ -4,6 +4,7 @@
 ringer eller låter burkigt i samma ögonblick som de uppstår, och dämpar dem bara där och då.
 
 - Manual för användare (svenska): [Docs/Lindra-manual.html](Docs/Lindra-manual.html). Den öppnas också från pluginet via menyn ⋯ → User manual.
+- Ladda ned senaste versionen: [github.com/banlukcodes/Lindra/releases/latest](https://github.com/banlukcodes/Lindra/releases/latest)
 - Färdiga filer att dela: `Release/` (skapas av `scripts/make-release.sh`).
 - Lyssningsexempel: `Ljudexempel/`.
 
@@ -14,6 +15,7 @@ ringer eller låter burkigt i samma ögonblick som de uppstår, och dämpar dem 
 | `Source/dsp/` | Ljudmotorn: `SpectralEngine` (detektering och filtrering), `SensitivityCurve` (banden), `GridSmoother`, `LogGrid`, `AnalyzerData` |
 | `Source/` | Plugin-processor, parametrar, presets, ångra/gör om och editorn |
 | `Source/gui/` | Utseende (`LookAndFeel`), rattar och knappar (`Controls`) och spektrumvyn (`SpectrumView`) |
+| `Source/update/` | Knappen UPDATE: kollar efter nya versioner, kontrollerar signaturen och installerar |
 | `Tests/` | `DspTests` (mätningar och WAV-exempel), `PluginTests` (processor och skärmbilder), `HostTests` (laddar AU och VST3 som en DAW) |
 | `Docs/` | Manualen (byggs in i pluginet) |
 | `Installer/` | Installationsskript och LÄS MIG för zip-filen |
@@ -43,6 +45,7 @@ Allt i ett steg, med tester och zip-fil:
 ./build/LindraDspTests_artefacts/Release/LindraDspTests build/test-output             # DSP-mätningar
 ./build/LindraDspTests_artefacts/Release/LindraDspTests build/test-output --file X.wav # kör en egen fil
 ./build/LindraPluginTests_artefacts/Release/LindraPluginTests build/test-output       # processor och GUI-bilder
+./build/LindraUpdateTests_artefacts/Release/LindraUpdateTests                         # uppdateringar, signaturer
 ./build/LindraHostTests_artefacts/Release/LindraHostTests                             # laddar AU och VST3
 auval -strict -v aufx Lndr Lnda                                                       # Apples AU-validering
 ```
@@ -56,6 +59,38 @@ DSP-testerna kontrollerar bland annat följande:
 - Nivåoberoende resultat vid 44,1–192 kHz.
 - CPU-belastning.
 
+## Uppdateringar och nya versioner
+
+Pluginet kollar högst en gång om dagen om det finns en nyare version bland projektets releaser på GitHub. Då visas en
+grön knapp, UPDATE, i fönstret. Den som klickar ser vad som är nytt och kan installera direkt.
+
+- Var pluginet kollar står i `releaseFeed` i `Source/update/UpdateConfig.h`, nu `https://github.com/banlukcodes/Lindra/releases`.
+  Tomt betyder att knappen är avstängd.
+- Varje release har filen `lindra-update.json` med version, filnamn och SHA-256 för zip-filen. Filen är signerad med en
+  privat nyckel som bara finns på utvecklarens Mac: `~/Library/Application Support/Lindra Release/update-signing-key.pem`.
+  Den publika nyckeln ligger i `Source/update/UpdateKey.h`. Pluginet installerar bara det som är signerat med nyckeln
+  och har rätt kontrollsumma.
+- Gör en säkerhetskopia av den privata nyckeln. Utan den måste alla installera nästa version för hand en gång.
+- `scripts/make-update-key.sh` skapar nyckeln (en gång) och skriver `UpdateKey.h`.
+- Versionsnumret står bara i `project()` i `CMakeLists.txt`. Pluginet och skripten läser det därifrån. Bipacksedeln
+  och LÄS MIG har det i klartext.
+
+Så släpper du en ny version:
+
+```bash
+./scripts/make-release.sh
+git add -A
+git commit -m "Lindra 1.7" -m "Det här är nytt: ..."
+git tag -a v1.7 -m "Lindra 1.7"
+./scripts/publish-release.sh
+```
+
+`publish-release.sh` kräver GitHub CLI (`brew install gh`, sedan `gh auth login`). Skriptet kontrollerar versionen,
+taggen och nyckeln, skickar main och taggen till GitHub och skapar releasen med zip-filen och `lindra-update.json`.
+Brödtexten i commit-meddelandet (det andra `-m`) blir "What's new" i pluginet, så skriv den för dem som ska uppdatera.
+Sist hämtar skriptet uppdateringen från GitHub och installerar den i tillfälliga mappar, precis som pluginet gör
+(`LindraUpdateTests --live`). Dina egna plugin-mappar rörs inte.
+
 ## Signering och spridning
 
 Pluginet är ad hoc-signerat. Det fungerar på den här datorn, och på andra Mac-datorer efter att installationsskriptet
@@ -64,4 +99,5 @@ Pro Tools kräver dessutom att AAX-versionen signeras med PACE (wraptool).
 
 ## Licens
 
-Byggd med JUCE 9 under AGPLv3. Den som delar pluginet ska också dela källkoden.
+Byggd med JUCE 9 under AGPLv3 (se [LICENSE.md](LICENSE.md)). Den som delar pluginet ska också dela källkoden.
+Den finns på [github.com/banlukcodes/Lindra](https://github.com/banlukcodes/Lindra).

@@ -1,4 +1,4 @@
-LINDRA 1.6 – dynamisk resonansdämpare
+LINDRA 1.7 – dynamisk resonansdämpare
 =====================================
 
 Lindra hittar resonanser som skaver, ringer eller låter burkigt och dämpar
@@ -10,10 +10,15 @@ INSTALLERA
 1. Högerklicka på "Installera Lindra.command" och välj Öppna.
 2. Starta om din DAW. Lindra finns under "Lindra Audio".
 
+UPPDATERA
+När det finns en ny version visas en grön knapp, UPDATE, i pluginet.
+Klicka på den och välj Install. Starta sedan om din DAW.
+Nya versioner finns också på github.com/banlukcodes/Lindra/releases
+
 Manualen (på svenska) ligger i Lindra-manual.html och kan också öppnas
 inifrån pluginet: menyn ⋯ uppe till höger → User manual.
 
 Pro Tools: AAX-versionen måste signeras via Avid/PACE innan Pro Tools
 kan ladda den. Se manualen.
 
-Lindra är byggd med JUCE (AGPLv3). Källkoden finns i projektmappen.
+Lindra är byggd med JUCE (AGPLv3). Källkoden finns på github.com/banlukcodes/Lindra

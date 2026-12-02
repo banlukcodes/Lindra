@@ -6,7 +6,7 @@
 
 namespace lindra::params
 {
-inline constexpr const char* versionString = "1.6.0";
+inline constexpr const char* versionString = LINDRA_VERSION_STRING;   // from project() in CMakeLists.txt
 
 // Main
 inline constexpr const char* depth       = "depth";

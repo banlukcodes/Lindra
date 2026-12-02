@@ -3,6 +3,8 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include <optional>
+
 #include "PluginProcessor.h"
 #include "gui/Controls.h"
 #include "gui/LookAndFeel.h"
@@ -26,6 +28,9 @@ public:
     /** Shows the band ghost at a relative position in the display (screenshots in tests). */
     void previewGhostForSnapshot (juce::Point<float> relative)   { spectrum.previewGhostAt (relative); }
 
+    /** Shows the update button as if the update service reported this (screenshots in tests). */
+    void showUpdateForSnapshot (const lindra::update::Service::Status& status)  { updateOverride = status; updateUpdateButton(); }
+
 private:
     void timerCallback() override;
     void tick (float dtSeconds);
@@ -35,6 +40,16 @@ private:
     void finishSavePreset (bool save);
     void openManual();
     void updateHeader();
+
+    // The UPDATE button (see update/UpdateService.h)
+    lindra::update::Service::Status currentUpdateStatus() const;
+    void updateUpdateButton();
+    void updateButtonClicked();
+    void confirmInstall (const lindra::update::Release&);
+    void startInstall();
+    void showRestartMessage (const lindra::update::Release&);
+    void showInstallFailed (const juce::String& error);
+    void showMessage (const juce::String& title, const juce::String& message);
 
     LindraAudioProcessor& proc;
     lindra::ui::LindraLookAndFeel lnf;
@@ -52,6 +67,7 @@ private:
                            redoButton { "Redo", lindra::ui::IconButton::Icon::Redo },
                            menuButton { "Menu", lindra::ui::IconButton::Icon::Menu };
     juce::TextEditor presetNameEditor;
+    juce::TextButton updateButton;
 
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> stereoAttachment, resolutionAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> sidechainAttachment, deltaAttachment, bypassAttachment;
@@ -63,6 +79,13 @@ private:
     double lastTickTime = 0.0;
     juce::String shownPresetText, shownLatency;
     bool shownSidechainWarning = false;
+
+    std::optional<lindra::update::Service::Status> updateOverride;
+    juce::String shownUpdateText;
+    double openedAt = 0.0;
+    bool knownUpdateShown = false, updateCheckStarted = false;
+    bool awaitingCheck = false, awaitingInstall = false;
+    int checksBefore = 0, installsBefore = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LindraAudioProcessorEditor)
 };

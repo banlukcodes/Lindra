@@ -118,7 +118,8 @@ void writePng (const juce::Image& img, const juce::File& file)
     png.writeImageToStream (img, os);
 }
 
-void snapshot (LindraAudioProcessor& p, TestSignal& sig, int w, int h, const juce::File& file)
+void snapshot (LindraAudioProcessor& p, TestSignal& sig, int w, int h, const juce::File& file,
+               const lindra::update::Service::Status* update = nullptr)
 {
     std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
     auto* editor = dynamic_cast<LindraAudioProcessorEditor*> (ed.get());
@@ -132,6 +133,9 @@ void snapshot (LindraAudioProcessor& p, TestSignal& sig, int w, int h, const juc
     }
 
     editor->previewGhostForSnapshot ({ 0.42f, 0.36f });   // show what a click would create
+
+    if (update != nullptr)
+        editor->showUpdateForSnapshot (*update);
     writePng (editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f), file);
     std::printf ("  wrote %s\n", file.getFullPathName().toRawUTF8());
 }
@@ -337,6 +341,13 @@ int main (int argc, char** argv)
         TestSignal sig (fs);
         snapshot (p, sig, 1080, 680, outDir.getChildFile ("editor_default.png"));
         snapshot (p, sig, 860, 560, outDir.getChildFile ("editor_small.png"));
+
+        lindra::update::Service::Status update;   // as it looks when a new version is out
+        update.state = lindra::update::Service::State::available;
+        update.release.version = "1.8.0";   // newer than this version
+        snapshot (p, sig, 1080, 680, outDir.getChildFile ("editor_update.png"), &update);
+        snapshot (p, sig, 860, 560, outDir.getChildFile ("editor_update_small.png"), &update);
+
         p.presets.copyActiveToOther();   // the same setting in B, so only the colour differs
         p.presets.selectSlot (1);
         snapshot (p, sig, 1080, 680, outDir.getChildFile ("editor_slot_b.png"));

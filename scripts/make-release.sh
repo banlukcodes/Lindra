@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="1.6.0"
+VERSION=$(sed -n 's/^project(Lindra VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
 BUILD=build
 OUT=Release
 ZIP="$OUT/Lindra-$VERSION-macOS.zip"
@@ -16,11 +16,12 @@ cmake -S . -B "$BUILD" -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm
 
 echo "==> Bygger AU, VST3, AAX, fristående app och testprogram"
 cmake --build "$BUILD" --target Lindra_AU Lindra_VST3 Lindra_AAX Lindra_Standalone \
-      LindraDspTests LindraPluginTests LindraHostTests -j "$(sysctl -n hw.ncpu)" > /dev/null
+      LindraDspTests LindraPluginTests LindraUpdateTests LindraHostTests -j "$(sysctl -n hw.ncpu)" > /dev/null
 
 echo "==> Kör tester"
 "$BUILD/LindraDspTests_artefacts/Release/LindraDspTests" "$BUILD/test-output" --quick | tail -1
 "$BUILD/LindraPluginTests_artefacts/Release/LindraPluginTests" "$BUILD/test-output" | tail -1
+"$BUILD/LindraUpdateTests_artefacts/Release/LindraUpdateTests" | tail -1
 killall -9 AudioComponentRegistrar 2>/dev/null || true
 sleep 2
 auval -strict -v aufx Lndr Lnda | grep "AU VALIDATION"

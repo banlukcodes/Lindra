@@ -5,6 +5,15 @@
 using namespace lindra;
 using namespace lindra::ui;
 
+namespace
+{
+    /** "1.7.0" -> "1.7", "1.7.1" stays. */
+    juce::String shortVersion (const juce::String& version)
+    {
+        return version.endsWith (".0") && version.retainCharacters (".").length() == 2 ? version.dropLastCharacters (2) : version;
+    }
+}
+
 LindraAudioProcessorEditor::LindraAudioProcessorEditor (LindraAudioProcessor& p)
     : AudioProcessorEditor (&p),
       proc (p),
@@ -28,6 +37,7 @@ LindraAudioProcessorEditor::LindraAudioProcessorEditor (LindraAudioProcessor& p)
         addAndMakeVisible (c);
 
     addChildComponent (presetNameEditor);
+    addChildComponent (updateButton);
 
     // ---- tooltips -------------------------------------------------------------------
     depth.slider.setTooltip ("Depth: how much the detected resonances are reduced. This is also the deepest cut Lindra will make.");
@@ -57,7 +67,7 @@ LindraAudioProcessorEditor::LindraAudioProcessorEditor (LindraAudioProcessor& p)
     nextPreset.setTooltip ("Next preset");
     saveButton.setTooltip ("Save the current setting as a user preset");
     presetButton.setTooltip ("Presets");
-    menuButton.setTooltip ("Options and manual");
+    menuButton.setTooltip ("Options, manual and updates");
 
     // ---- attachments ------------------------------------------------------------------
     stereoBox.addItemList (params::stereoChoices(), 1);
@@ -94,6 +104,12 @@ LindraAudioProcessorEditor::LindraAudioProcessorEditor (LindraAudioProcessor& p)
     redoButton.onClick = [this] { proc.undoHistory.redo(); updateHeader(); };
     menuButton.onClick = [this] { showMainMenu(); };
 
+    // A green pill after the wordmark, only when there is a new version (or one being installed)
+    updateButton.setClickingTogglesState (false);
+    updateButton.setToggleState (true, juce::dontSendNotification);
+    updateButton.setColour (juce::TextButton::buttonOnColourId, Palette::citrus);
+    updateButton.onClick = [this] { updateButtonClicked(); };
+
     presetNameEditor.setFont (makeFont (14.0f));
     presetNameEditor.setJustification (juce::Justification::centred);
     presetNameEditor.setTextToShowWhenEmpty ("Preset name", Palette::textFaint);
@@ -108,7 +124,7 @@ LindraAudioProcessorEditor::LindraAudioProcessorEditor (LindraAudioProcessor& p)
     setSize (proc.editorWidth, proc.editorHeight);
 
     updateHeader();
-    lastTickTime = juce::Time::getMillisecondCounterHiRes();
+    lastTickTime = openedAt = juce::Time::getMillisecondCounterHiRes();
     startTimerHz (60);
 }
 
@@ -131,6 +147,18 @@ void LindraAudioProcessorEditor::timerCallback()
     const float dt = (float) juce::jlimit (0.001, 0.1, (now - lastTickTime) * 0.001);
     lastTickTime = now;
     tick (dt);
+
+    // Updates: show one that was found earlier right away, and look online a little after the
+    // window has opened. Only from the real timer, so tests and hosts that open a window for a
+    // moment never go online.
+    if (! std::exchange (knownUpdateShown, true))
+        proc.updates->showKnownUpdate();
+
+    if (! updateCheckStarted && now - openedAt > 2500.0)
+    {
+        updateCheckStarted = true;
+        proc.updates->checkIfDue();
+    }
 }
 
 void LindraAudioProcessorEditor::tick (float dt)
@@ -138,6 +166,7 @@ void LindraAudioProcessorEditor::tick (float dt)
     spectrum.advance (proc.getEngine().getAnalyzer().read(), dt);
     proc.undoHistory.poll (juce::ModifierKeys::currentModifiers.isAnyMouseButtonDown());
     updateHeader();
+    updateUpdateButton();
 }
 
 void LindraAudioProcessorEditor::settleForSnapshot (int frames)
@@ -269,6 +298,17 @@ void LindraAudioProcessorEditor::resized()
     h.removeFromRight (14);
 
     auto preset = h.withSizeKeepingCentre (juce::jmin (h.getWidth(), 380), h.getHeight());
+
+    if (updateButton.isVisible())
+    {
+        // Right after the wordmark. The preset strip slides over if they would touch.
+        const int pillWidth = getWidth() < 1000 ? 74 : 108;
+        updateButton.setBounds (168, headerArea.getCentreY() - 13, pillWidth, 26);
+        const int minLeft = updateButton.getRight() + 10;
+
+        if (preset.getX() < minLeft)
+            preset = preset.withX (minLeft).getIntersection (h.withLeft (minLeft));
+    }
     prevPreset.setBounds (preset.removeFromLeft (30));
     preset.removeFromLeft (4);
     saveButton.setBounds (preset.removeFromRight (54));
@@ -435,13 +475,28 @@ void LindraAudioProcessorEditor::showMainMenu()
     menu.addItem (2, "User manual (svenska)");
     menu.addItem (3, "About Lindra");
 
+    const bool canUpdate = proc.updates->getStatus().state != update::Service::State::notConfigured;
+    menu.addSeparator();
+    menu.addItem (4, "Check for updates...", canUpdate);
+    menu.addItem (5, "Check for updates automatically", canUpdate, canUpdate && proc.updates->isAutomaticCheckEnabled());
+
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&menuButton),
                         [safe = juce::Component::SafePointer<LindraAudioProcessorEditor> (this)] (int result)
                         {
                             if (safe == nullptr)
                                 return;
 
-                            if (result == 1)
+                            auto& updates = *safe->proc.updates;
+
+                            if (result == 4)
+                            {
+                                safe->awaitingCheck = true;
+                                safe->checksBefore = updates.getStatus().checksFinished;
+                                updates.checkNow();
+                            }
+                            else if (result == 5)
+                                updates.setAutomaticCheckEnabled (! updates.isAutomaticCheckEnabled());
+                            else if (result == 1)
                                 safe->proc.analyzerEnabled = ! safe->proc.analyzerEnabled.load();
                             else if (result == 2)
                                 safe->openManual();
@@ -452,7 +507,7 @@ void LindraAudioProcessorEditor::showMainMenu()
                                                                   .withMessage ("Dynamic resonance suppressor.\n\n"
                                                                                 "Finds harsh, ringing or boxy resonances as they happen and "
                                                                                 "smooths them away, only where and when they occur.\n\n"
-                                                                                "Built with JUCE (AGPLv3).")
+                                                                                "Built with JUCE (AGPLv3). Source code: github.com/banlukcodes/Lindra")
                                                                   .withButton ("OK", 1)
                                                                   .withAssociatedComponent (safe.getComponent()),
                                                               nullptr);
@@ -465,4 +520,172 @@ void LindraAudioProcessorEditor::openManual()
     file.getParentDirectory().createDirectory();
     file.replaceWithData (BinaryData::Lindramanual_html, (size_t) BinaryData::Lindramanual_htmlSize);
     file.startAsProcess();
+}
+
+//==============================================================================
+update::Service::Status LindraAudioProcessorEditor::currentUpdateStatus() const
+{
+    return updateOverride.has_value() ? *updateOverride : proc.updates->getStatus();
+}
+
+void LindraAudioProcessorEditor::updateUpdateButton()
+{
+    using State = update::Service::State;
+    const auto s = currentUpdateStatus();
+    const bool compact = getWidth() < 1000;
+    const auto version = shortVersion (s.release.version);
+    juce::String text, tip;
+
+    switch (s.state)
+    {
+        case State::available:
+            text = compact ? juce::String ("UPDATE") : "UPDATE " + version;
+            tip = "Lindra " + version + " is available. Click to see what's new and install it.";
+            break;
+
+        case State::downloading:
+            text = (compact ? juce::String() : juce::String ("UPDATING ")) + juce::String (juce::roundToInt (s.progress * 100.0f)) + "%";
+            tip = "Downloading Lindra " + version + "...";
+            break;
+
+        case State::installing:
+            text = "INSTALLING";
+            tip = "Installing Lindra " + version + "...";
+            break;
+
+        case State::installed:
+            text = compact ? juce::String ("RESTART") : juce::String ("RESTART DAW");
+            tip = "Lindra " + version + " is installed. Quit and reopen your DAW to use it.";
+            break;
+
+        case State::notConfigured:
+        case State::idle:
+            break;
+    }
+
+    if (text != shownUpdateText)
+    {
+        const bool visibilityChanges = text.isEmpty() != shownUpdateText.isEmpty();
+        shownUpdateText = text;
+        updateButton.setButtonText (text);
+        updateButton.setTooltip (tip);
+        updateButton.setVisible (text.isNotEmpty());
+
+        if (visibilityChanges)
+            resized();
+    }
+
+    // Answers to what the user started in this window
+    if (awaitingInstall && s.installsFinished != installsBefore)
+    {
+        awaitingInstall = false;
+
+        if (s.installError.isEmpty())
+            showRestartMessage (s.release);
+        else
+            showInstallFailed (s.installError);
+    }
+
+    if (awaitingCheck && s.checksFinished != checksBefore)
+    {
+        awaitingCheck = false;
+
+        switch (s.state)
+        {
+            case State::available:      confirmInstall (s.release); break;
+            case State::installed:      showRestartMessage (s.release); break;
+            case State::downloading:
+            case State::installing:     break;
+            case State::notConfigured:
+            case State::idle:
+                if (s.checkError.isNotEmpty())
+                    showMessage ("Could not check for updates", s.checkError);
+                else
+                    showMessage ("Lindra is up to date", "You have the newest version, " + proc.updates->getCurrentVersion() + ".");
+                break;
+        }
+    }
+}
+
+void LindraAudioProcessorEditor::updateButtonClicked()
+{
+    using State = update::Service::State;
+    const auto s = currentUpdateStatus();
+
+    switch (s.state)
+    {
+        case State::available:      confirmInstall (s.release); break;
+        case State::installed:      showRestartMessage (s.release); break;
+        case State::downloading:
+        case State::installing:
+        case State::notConfigured:
+        case State::idle:           break;
+    }
+}
+
+void LindraAudioProcessorEditor::confirmInstall (const update::Release& newRelease)
+{
+    juce::String message;
+    message << "You have Lindra " << proc.updates->getCurrentVersion() << ".";
+
+    if (newRelease.notes.isNotEmpty())
+        message << "\n\nWhat's new:\n" << newRelease.notes;
+
+    message << "\n\nLindra downloads the update and installs it for all your DAWs. Afterwards, quit and reopen "
+               "Logic or the DAW you use. Your projects keep their settings, but a new version can sound slightly different.";
+
+    juce::AlertWindow::showAsync (juce::MessageBoxOptions()
+                                      .withIconType (juce::MessageBoxIconType::NoIcon)
+                                      .withTitle ("Lindra " + shortVersion (newRelease.version) + " is available")
+                                      .withMessage (message)
+                                      .withButton ("Install", 1)
+                                      .withButton ("Later", 0)
+                                      .withAssociatedComponent (this),
+                                  [safe = juce::Component::SafePointer<LindraAudioProcessorEditor> (this)] (int result)
+                                  {
+                                      if (safe != nullptr && result == 1)
+                                          safe->startInstall();
+                                  });
+}
+
+void LindraAudioProcessorEditor::startInstall()
+{
+    awaitingInstall = true;
+    installsBefore = proc.updates->getStatus().installsFinished;
+    proc.updates->installAvailable();
+}
+
+void LindraAudioProcessorEditor::showRestartMessage (const update::Release& newRelease)
+{
+    showMessage ("Lindra " + shortVersion (newRelease.version) + " is installed",
+                 "Quit and reopen Logic or the DAW you use to start using it. "
+                 "Until then, the Lindra that is already open keeps working as before.");
+}
+
+void LindraAudioProcessorEditor::showInstallFailed (const juce::String& error)
+{
+    juce::AlertWindow::showAsync (juce::MessageBoxOptions()
+                                      .withIconType (juce::MessageBoxIconType::WarningIcon)
+                                      .withTitle ("The update could not be installed")
+                                      .withMessage (error + "\n\nYou can also download it from the release page "
+                                                            "and run \"Installera Lindra\" as usual.")
+                                      .withButton ("Open download page", 1)
+                                      .withButton ("Close", 0)
+                                      .withAssociatedComponent (this),
+                                  [page = proc.updates->getReleasePage()] (int result)
+                                  {
+                                      if (result == 1)
+                                          juce::URL (page).launchInDefaultBrowser();
+                                  });
+}
+
+void LindraAudioProcessorEditor::showMessage (const juce::String& title, const juce::String& message)
+{
+    juce::AlertWindow::showAsync (juce::MessageBoxOptions()
+                                      .withIconType (juce::MessageBoxIconType::NoIcon)
+                                      .withTitle (title)
+                                      .withMessage (message)
+                                      .withButton ("OK", 1)
+                                      .withAssociatedComponent (this),
+                                  nullptr);
 }
