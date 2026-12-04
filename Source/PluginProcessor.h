@@ -6,7 +6,7 @@
 #include "Presets.h"
 #include "UndoHistory.h"
 #include "dsp/SensitivityCurve.h"
-#include "dsp/SpectralEngine.h"
+#include "dsp/MultiResolutionEngine.h"
 #include "update/UpdateService.h"
 
 class LindraAudioProcessor : public juce::AudioProcessor,
@@ -48,7 +48,7 @@ public:
     juce::AudioProcessorParameter* getBypassParameter() const override;
 
     //==============================================================================
-    lindra::SpectralEngine& getEngine() noexcept            { return engine; }
+    lindra::MultiResolutionEngine& getEngine() noexcept     { return engine; }
     bool isSidechainConnected() const noexcept              { return sidechainActive.load(); }
     double getCurrentLatencyMs() const noexcept;
 
@@ -67,7 +67,7 @@ private:
     void updateEngineParameters() noexcept;
     lindra::Resolution requestedResolution() const noexcept;
 
-    lindra::SpectralEngine engine;
+    lindra::MultiResolutionEngine engine;
     lindra::params::Pointers p;
     juce::AudioParameterBool* bypassParam = nullptr;
 

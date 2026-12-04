@@ -12,7 +12,7 @@ ringer eller låter burkigt i samma ögonblick som de uppstår, och dämpar dem 
 
 | Mapp | Innehåll |
 |---|---|
-| `Source/dsp/` | Ljudmotorn: `SpectralEngine` (detektering och filtrering), `SensitivityCurve` (banden), `GridSmoother`, `LogGrid`, `AnalyzerData` |
+| `Source/dsp/` | Ljudmotorn: `MultiResolutionEngine` (fyra hörselanpassade lager), `SpectralEngine` (ett lager: detektering och filtrering), `AuditoryScale` (örats ERB-skala), `SensitivityCurve` (banden), `GridSmoother`, `LogGrid`, `AnalyzerData` |
 | `Source/` | Plugin-processor, parametrar, presets, ångra/gör om och editorn |
 | `Source/gui/` | Utseende (`LookAndFeel`), rattar och knappar (`Controls`) och spektrumvyn (`SpectrumView`) |
 | `Source/update/` | Knappen UPDATE: kollar efter nya versioner, kontrollerar signaturen och installerar |
@@ -51,9 +51,16 @@ auval -strict -v aufx Lndr Lnda                                                 
 ```
 
 DSP-testerna kontrollerar bland annat följande:
-- Ren fördröjning vid Depth 0 (fel under −140 dBFS).
+- Ren fördröjning vid Depth 0 (fel under −130 dBFS).
 - Exakt latens.
 - Att resonanser dämpas utan att brus eller harmoniska toner påverkas.
+- Hörselanpassad analys: var lagren tar över (ERB-skalan, Glasberg & Moore 1990), inga skarvar vid överlämningarna,
+  inget förekon där och att dämpningen i diskanten börjar när ljudet börjar.
+- Maskeringsmodellen: att hörselfiltren har roex-formen (Glasberg & Moore 1990), att hörbara resonanser dämpas lika
+  mycket med och utan modellen och att toppar som örat inte hör mest lämnas orörda.
+- Källa och filter (Fant 1960): att en fast resonans i brus dämpas ungefär lika mycket från 60 Hz till 3 kHz och i alla
+  Detail-lägen, att toner (basgång, riff, uthållna toner) inte dämpas mer, att en sjungen melodis deltoner skonas, att en
+  resonans som försvinner glöms och att en ton i slag efter tystnad inte lärs in.
 - Band och klipp, alla stereolägen och sidechain.
 - Inget förekon före transienter med minimumfas.
 - Nivåoberoende resultat vid 44,1–192 kHz.

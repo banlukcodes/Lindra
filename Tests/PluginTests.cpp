@@ -248,7 +248,7 @@ int main (int argc, char** argv)
             {
                 setParam (p, "resolution", (float) res);
                 p.prepareToPlay (rate, 512);
-                const int expected = lindra::SpectralEngine::fftSizeFor ((lindra::Resolution) res, rate);
+                const int expected = lindra::MultiResolutionEngine::fftSizeFor ((lindra::Resolution) res, rate);
                 if (p.getLatencySamples() != expected)
                     check (false, "latency at " + juce::String (rate) + " Hz, resolution " + juce::String (res));
             }

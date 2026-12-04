@@ -40,7 +40,7 @@
 <p class="kicker">Bipacksedel: Information till användaren</p>
 <h1>Lindra</h1>
 <p class="subtitle"><strong>dynamisk resonansdämpare</strong>, plugin för ljud (AU, VST3, AAX och fristående app)</p>
-<p class="meta">Version 1.7 · för macOS 12 eller senare · Apple Silicon och Intel</p>
+<p class="meta">Version 1.8 · för macOS 12 eller senare · Apple Silicon och Intel</p>
 
 <div class="read">
   <p>Läs noga igenom denna bipacksedel innan du börjar använda Lindra. Den innehåller information som är viktig för dig.</p>
@@ -190,6 +190,9 @@ koppling till något läkemedelsföretag.</p>
   <tr><th>Hur vanligt</th><th>Biverkning</th><th>Åtgärd</th></tr>
   <tr><td>Vanliga</td><td>Dovt eller tunt ljud vid för hög Depth eller för låg Selectivity.</td><td>Sänk Depth, höj Selectivity, använd ett lågpass så att kroppen lämnas ifred.</td></tr>
   <tr><td>Mindre vanliga</td><td>"Pumpande" eller fladdrande ljud.</td><td>Längre Release (150–300 ms) och lite längre Attack.</td></tr>
+  <tr><td>Mindre vanliga</td><td>Fördröjd verkan i basen. En fast resonans dämpas fullt först efter ett par sekunders ljud,
+  och när du byter Detail eller samplingsfrekvens börjar Lindra lära sig om från början.</td><td>Starta uppspelningen några sekunder
+  före stället du lyssnar på.</td></tr>
   <tr><td>Sällsynta</td><td>Ett svagt sug före trumslag.</td><td>Välj Phase Minimum.</td></tr>
   <tr><td>Mycket sällsynta</td><td>Fördröjning vid inspelning.</td><td>Välj Detail Low Latency eller stäng av Lindra medan du spelar in.</td></tr>
 </table>
@@ -201,7 +204,7 @@ finns sparade, så den som underhåller pluginet kan alltid gå tillbaka till en
 <ul>
   <li><strong>På den här datorn</strong> ligger Lindra i <code>~/Library/Audio/Plug-Ins/Components</code> (AU) och <code>~/Library/Audio/Plug-Ins/VST3</code>.
       Om Logic inte hittar det: <em>Plug-in Manager → Reset &amp; Rescan Selection</em>.</li>
-  <li><strong>På andra Mac-datorer</strong> packar du upp <code>Lindra-1.7.0-macOS.zip</code>, högerklickar på <em>Installera Lindra.command</em> och väljer Öppna.
+  <li><strong>På andra Mac-datorer</strong> packar du upp <code>Lindra-1.8.0-macOS.zip</code>, högerklickar på <em>Installera Lindra.command</em> och väljer Öppna.
       För bred spridning behövs signering och notarisering med ett Apple Developer-ID.</li>
   <li><strong>Pro Tools (AAX):</strong> mappen <code>Release/AAX (unsigned)</code> måste signeras med PACE:s verktyg <em>wraptool</em>. Det kräver ett utvecklarkonto hos Avid och PACE.</li>
   <li><strong>Windows:</strong> källkoden är plattformsoberoende och kan byggas med Visual Studio och CMake.</li>
@@ -229,40 +232,71 @@ finns sparade, så den som underhåller pluginet kan alltid gå tillbaka till en
 <h3>Innehållsdeklaration</h3>
 <ul>
   <li><strong>Aktiv substans:</strong> spektral, dynamisk resonansdämpning.</li>
-  <li><strong>Övriga innehållsämnen:</strong> minimumfasfilter, robust regression, 24 presets, en katt.</li>
+  <li><strong>Övriga innehållsämnen:</strong> fyra hörselanpassade analyslager, en maskeringsmodell, ett långtidsminne för fasta resonanser, minimumfasfilter, robust regression, 24 presets, en katt.</li>
 </ul>
 <h3>Utseende och förpackningsstorlekar</h3>
 <table>
   <tr><td>Format</td><td>AU, VST3, AAX (osignerad) och fristående app. Universal binary för Apple Silicon och Intel.</td></tr>
   <tr><td>Kanaler</td><td>Mono och stereo, plus sidechain i mono eller stereo</td></tr>
   <tr><td>Samplingsfrekvens</td><td>44,1–192 kHz (testat)</td></tr>
-  <tr><td>CPU</td><td>Cirka 2–5 % av en processorkärna per stereoinstans</td></tr>
+  <tr><td>CPU</td><td>Cirka 4–12 % av en processorkärna per stereoinstans (Normal: cirka 8 %)</td></tr>
 </table>
 <table>
-  <tr><th>Detail</th><th>Upplösning</th><th>Fördröjning (44,1 / 48 kHz)</th></tr>
-  <tr><td>Low Latency</td><td>47 Hz</td><td>23 / 21 ms</td></tr>
-  <tr><td>Normal</td><td>23 Hz</td><td>46 / 43 ms</td></tr>
-  <tr><td>High</td><td>12 Hz</td><td>93 / 85 ms</td></tr>
-  <tr><td>Max</td><td>6 Hz</td><td>186 / 171 ms</td></tr>
+  <tr><th>Detail</th><th>Upplösning, bas → diskant</th><th>Skärpa jämfört med örat</th><th>Fördröjning (44,1 / 48 kHz)</th></tr>
+  <tr><td>Low Latency</td><td>47 → 375 Hz</td><td>1×</td><td>23 / 21 ms</td></tr>
+  <tr><td>Normal</td><td>23 → 188 Hz</td><td>2×</td><td>46 / 43 ms</td></tr>
+  <tr><td>High</td><td>12 → 94 Hz</td><td>4×</td><td>93 / 85 ms</td></tr>
+  <tr><td>Max</td><td>6 → 47 Hz</td><td>8×</td><td>186 / 171 ms</td></tr>
 </table>
+<p>Skärpan gäller ovanför cirka 1 kHz: där mäter Lindra minst lika skarpt som örats egna filter (1×), eller två, fyra eller åtta
+gånger skarpare. Under 1 kHz är upplösningen densamma som i basen. Fasta resonanser i basen, som rumsmoder, hittar Lindra i alla
+lägen (se Verkningsmekanism). High eller Max ger smalare dämpning där och fångar också basresonanser som kommer och går.</p>
 <h3>Verkningsmekanism (för den nyfikne)</h3>
-<p>Ljudet delas upp i korta, överlappande fönster (STFT, 16× överlapp). Spektrumet förs över till ett rutnät med 64 punkter per oktav.
-En detaljkurva (bredd från Sharpness) jämförs med en referenskurva, som räknas fram med robust, lokalt linjär regression och lägger sig på
-övertonstopparna. Därför räknas vanliga toner inte som resonanser. Det som sticker ut, plus bandkurvan och minus en tröskel från Selectivity och
-en statistisk brusgräns, blir dämpningen. Den får attack och release per frekvens, jämnas ut över frekvens och appliceras som ett
-minimumfas- eller nollfasfilter.</p>
+<p>Ljudet analyseras i fyra lager samtidigt, med olika långa, överlappande fönster (STFT). Längderna följer örats egna filter,
+ERB-skalan (Glasberg &amp; Moore 1990): långa fönster i basen, där örat skiljer på tätt liggande toner, och korta i diskanten, där
+örat hör förändringar inom några millisekunder. Med Detail Normal vid 48 kHz är fönstren 43 ms under 1,1 kHz, 21 ms upp till 2,4 kHz,
+11 ms upp till 5 kHz och 5 ms ovanför. Lagren tar över från varandra mjukt, över tre hörselfilters bredd, och deras dämpningar läggs
+ihop exakt.</p>
+<p>I varje lager förs spektrumet över till ett rutnät med 64 punkter per oktav. En detaljkurva (bredd från Sharpness) jämförs med en
+referenskurva, som räknas fram med robust, lokalt linjär regression och lägger sig på övertonstopparna. Därför räknas vanliga toner inte
+som resonanser. Det som sticker ut, plus bandkurvan och minus en tröskel från Selectivity och en statistisk brusgräns, blir dämpningen.
+Ett kort fönster ser mer slumpmässigt fladder än ett långt. Därför följer brusgränsen hur mycket ljudet faktiskt fladdrar: en uthållen ton
+får samma säkerhet som i det långa fönstret, medan brus kräver mer. Örat lägger på samma sätt ihop många korta lyssningar
+(Viemeister &amp; Wakefield 1991).</p>
+<p>Till sist kontrolleras att toppen faktiskt hörs. Lindra räknar ut örats excitationsmönster, alltså hur mycket varje hörselfilter
+tar emot (Moore &amp; Glasberg, med hörselfilter av formen roex enligt Glasberg &amp; Moore 1990), med och utan toppen. Höjer toppen
+mönstret mindre än cirka 1 dB, den minsta ändring örat märker (Zwicker &amp; Fastl), hörs den inte som en resonans och lämnas orörd.
+Det gäller till exempel toppar som är smalare än ett hörselfilter eller slumpmässigt fladder i brus.</p>
+<p>Lindra skiljer också på källa och filter (Fant 1960). En fast resonans i en kropp, ett rum eller en mikrofon ligger kvar på samma
+frekvens när tonerna byts, medan tonernas deltoner följer melodin. Örat gör samma åtskillnad: en färgning som har legat still ungefär
+den senaste sekunden hör det som rummet eller instrumentet, inte som tonen (Kiefte &amp; Kluender 2008; Stilp m.fl. 2010). Lindra
+sparar därför ett långtidsspektrum över de senaste sekunderna. Det mäts genom ett långt fönster, cirka 0,2 sekunder, som skiljer på
+frekvenser i basen lika fint som örat ned till cirka 60 Hz. En fast resonans ändras inte, så det kostar ingen extra fördröjning.
+Bara brusliknande ljud lär Lindra något, till exempel andning, cymbaler, distorsion och rumston, eftersom det når filtret vid alla
+frekvenser. Toner visar bara var tonerna låg. Om ljudet är brusliknande avgör spektral planhet, ett tonalitetsmått från
+ljudkodningen (Johnston 1988, MPEG-7). Tystnad och anslag lär ingenting. Det Lindra har lärt sig dämpas alltid minst så mycket, och
+en resonans som försvinner är glömd inom några sekunder. En resonans som bara toner når, till exempel i en gles basgång utan brus,
+lär sig Lindra däremot inte. Den dämpas som förut, där ett enskilt fönster ser den. I ett glest spektrum, där deltonerna ligger isär,
+skonas toppar som inte ligger kvar på samma frekvens, alltså deltoner som följer melodin. Till sist får dämpningen attack och release
+per frekvens, jämnas ut över frekvens och appliceras som ett minimumfas- eller nollfasfilter.</p>
 <h3>Uppmätt effekt</h3>
 <ul>
-  <li>En resonans på +9 dB dämpas 3,1, 6,2 och 8,0 dB vid Depth 6, 12 och 24. Resten av spektrumet ändras under 0,3 dB.</li>
-  <li>Brus och harmoniska toner påverkas mindre än 0,1 dB. Depth 0 ger en ren fördröjning (avvikelse under −140 dBFS).</li>
-  <li>Förekon före trumslag ligger 75 dB under slaget med minimumfas. Resultatet är nivåoberoende.</li>
+  <li>En resonans på +9 dB i brus dämpas 2,8, 5,5 och 7,5 dB vid Depth 6, 12 och 24. Resten av spektrumet ändras under 0,3 dB.</li>
+  <li>Brus och harmoniska toner påverkas högst 0,1 dB. Depth 0 ger en ren fördröjning (avvikelse under −130 dBFS).</li>
+  <li>I diskanten börjar dämpningen samtidigt som ljudet, inte 7 ms före som med ett enda långt fönster. Trumslagens anslag sänks bara 0,7 dB.</li>
+  <li>Förekon före trumslag ligger 72 dB under slaget med minimumfas. Resultatet är nivåoberoende.</li>
+  <li>Hörbara resonanser dämpas lika mycket med och utan maskeringsmodellen. En topp som örat inte hör (+3 dB, smalare än ett
+  hörselfilter) dämpas 0,8 dB i stället för 1,4 dB, och brus vid Selectivity 0 % bearbetas upp till 40 % mindre.</li>
+  <li>En fast resonans på +9 dB i brus dämpas 2,1–2,7 dB hela vägen från 60 Hz till 3 kHz, alltså också i basen. Utan
+  långtidsspektrumet blev det 0 dB vid 60 och 120 Hz och 0,5 dB vid 250 Hz. Toner som byts, som en basgång, ett riff eller uthållna toner, dämpas inte mer
+  än förut. En sjungen melodis deltoner skonas: 1,2 dB i stället för 2,4 dB vid 200–400 Hz.</li>
 </ul>
 <h3>Tillverkare</h3>
 <p>Lindra Audio. Byggt med JUCE 9 under licensen AGPLv3, så den som delar pluginet ska också dela källkoden.
 Källkoden finns på <code>github.com/banlukcodes/Lindra</code>.</p>
 
-<p class="footer">Lindra 1.7 · skapad för studenter och lärare vid Kungliga Musikhögskolan.
-Denna bipacksedel ändrades senast 2026-12-02. Innehållet gäller ljud, inte människor.</p>
+<p class="footer">Lindra 1.8 · skapad för studenter och lärare vid Kungliga Musikhögskolan.
+Denna bipacksedel ändrades senast 2026-12-04. Innehållet gäller ljud, inte människor.</p>
 </div>
 </body>
 </html>
