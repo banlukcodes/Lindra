@@ -310,6 +310,34 @@ int main (int argc, char** argv)
         const auto file = p.presets.getUserPresetFolder().getChildFile (name + ".lindrapreset");
         check (p.presets.loadUserPreset (file) && std::abs (getParam (p, "depth") - 15.0f) < 0.01f, "user preset loaded back");
         file.deleteFile();
+
+        // Presets a host saved in the folder of the maker's old name move to the new one. The test works in a
+        // temporary folder, not in ~/Library/Audio/Presets.
+        {
+            const auto root = juce::File::getSpecialLocation (juce::File::tempDirectory).getNonexistentChildFile ("LindraHostPresets", "");
+            const auto oldFolder = root.getChildFile ("Lindra Audio").getChildFile ("Lindra");
+            const auto newFolder = root.getChildFile ("Kompass").getChildFile ("Lindra");
+            const auto otherPlugin = root.getChildFile ("Lindra Audio").getChildFile ("Slitage").getChildFile ("Theirs.aupreset");
+            const bool made = oldFolder.createDirectory() && newFolder.createDirectory() && otherPlugin.create()
+                              && oldFolder.getChildFile ("Mine.aupreset").replaceWithText ("mine")
+                              && oldFolder.getChildFile ("Taken.vstpreset").replaceWithText ("old")
+                              && newFolder.getChildFile ("Taken.vstpreset").replaceWithText ("new");
+
+            LindraAudioProcessor::moveHostPresetsToNewMakerName (root);
+            const bool moved = newFolder.getChildFile ("Mine.aupreset").loadFileAsString() == "mine"
+                               && ! oldFolder.getChildFile ("Mine.aupreset").exists();
+            const bool takenKept = newFolder.getChildFile ("Taken.vstpreset").loadFileAsString() == "new"
+                                   && oldFolder.getChildFile ("Taken.vstpreset").loadFileAsString() == "old";
+
+            oldFolder.getChildFile ("Taken.vstpreset").deleteFile();
+            LindraAudioProcessor::moveHostPresetsToNewMakerName (root);
+            const bool emptyGone = ! oldFolder.exists() && otherPlugin.existsAsFile();
+            root.deleteRecursively();
+
+            check (made && moved && takenKept && emptyGone,
+                   "presets a host saved under the maker's old name (Lindra Audio) move to Kompass; a taken name and "
+                   "another plug-in's presets stay");
+        }
     }
 
     std::printf ("\n7. Undo / redo\n");

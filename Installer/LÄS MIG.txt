@@ -1,4 +1,4 @@
-LINDRA 1.8 – dynamisk resonansdämpare
+LINDRA 1.8.1 – dynamisk resonansdämpare
 =====================================
 
 Lindra hittar resonanser som skaver, ringer eller låter burkigt och dämpar
@@ -8,7 +8,7 @@ Apple Silicon och Intel).
 
 INSTALLERA
 1. Högerklicka på "Installera Lindra.command" och välj Öppna.
-2. Starta om din DAW. Lindra finns under "Lindra Audio".
+2. Starta om din DAW. Lindra finns under "Kompass".
 
 UPPDATERA
 När det finns en ny version visas en grön knapp, UPDATE, i pluginet.

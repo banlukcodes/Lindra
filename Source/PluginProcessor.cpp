@@ -19,11 +19,36 @@ LindraAudioProcessor::LindraAudioProcessor()
     curveOffset.assign ((size_t) lindra::LogGrid::maxSize, 0.0f);
     curveWeight.assign ((size_t) lindra::LogGrid::maxSize, 1.0f);
     startTimerHz (10);
+
+    // Cheap when there is nothing to move: it only looks for the old folder.
+    moveHostPresetsToNewMakerName (juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Library/Audio/Presets"));
 }
 
 LindraAudioProcessor::~LindraAudioProcessor()
 {
     stopTimer();
+}
+
+void LindraAudioProcessor::moveHostPresetsToNewMakerName (const juce::File& presetsFolder)
+{
+    const auto oldMaker = presetsFolder.getChildFile ("Lindra Audio");
+    const auto oldFolder = oldMaker.getChildFile ("Lindra");
+
+    if (! oldFolder.isDirectory())
+        return;
+
+    const auto newFolder = presetsFolder.getChildFile ("Kompass").getChildFile ("Lindra");
+
+    if (! newFolder.createDirectory())
+        return;
+
+    for (const auto& item : oldFolder.findChildFiles (juce::File::findFilesAndDirectories, false))
+        if (const auto target = newFolder.getChildFile (item.getFileName()); ! target.exists())
+            item.moveFileTo (target);
+
+    // A folder only goes if it is empty now, so a taken name or another plug-in's presets keep theirs.
+    oldFolder.deleteFile();
+    oldMaker.deleteFile();
 }
 
 //==============================================================================

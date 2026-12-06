@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Architectures to build")
 
-project(Lindra VERSION 1.8.0 LANGUAGES C CXX)
+project(Lindra VERSION 1.8.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -47,7 +47,9 @@ juce_add_binary_data(LindraBinaryData SOURCES Docs/Lindra-manual.html)
 # and a standalone app.
 juce_add_plugin(Lindra
     VERSION ${PROJECT_VERSION}
-    COMPANY_NAME "Lindra Audio"
+    # Hosts list the plug-in under this maker. The bundle id and the manufacturer code are from when the maker
+    # was called Lindra Audio. Hosts find the plug-in in saved sessions by the codes, so they stay as they are.
+    COMPANY_NAME "Kompass"
     BUNDLE_ID "se.lindraaudio.lindra"
     PLUGIN_MANUFACTURER_CODE Lnda
     PLUGIN_CODE Lndr

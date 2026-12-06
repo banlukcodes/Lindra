@@ -39,5 +39,5 @@ fi
 echo "  ✓ Audio Unit:      $AU_DIR/Lindra.component"
 echo "  ✓ VST3:            $VST3_DIR/Lindra.vst3"
 echo ""
-echo "  Klart! Starta om Logic eller din DAW så dyker Lindra upp under Lindra Audio."
+echo "  Klart! Starta om Logic eller din DAW så dyker Lindra upp under Kompass."
 echo ""
